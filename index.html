@@ -22,6 +22,8 @@
 .gbt{flex:1}.rbs{white-space:nowrap;flex:none}.gb details{margin-top:6px}.gb summary{cursor:pointer;color:var(--acc);font-size:14px;min-height:32px}
 .rgrid{display:grid;grid-template-columns:auto auto auto 1fr;gap:6px 12px;align-items:center;margin:4px 0 8px}.rgrid select{min-height:40px;font-size:16px;width:64px;border:1px solid var(--line);border-radius:6px;background:var(--input);color:inherit}
 .gapd{margin:8px 0}.gapd td textarea{min-height:44px}.gapd td:nth-child(3),.gapd td:nth-child(4){width:120px}.gapd td:last-child{white-space:nowrap}
+
+.fileRow{display:flex;gap:8px;align-items:center;flex-wrap:wrap;border-top:1px solid var(--line);padding:8px 0}.fileMain{flex:1;min-width:200px}.fileRow label.cb{white-space:nowrap}
 dialog#pdfDlg{border:1px solid var(--line);border-radius:10px;background:var(--panel);color:var(--text);padding:16px 20px;max-width:520px;width:92vw}dialog#pdfDlg::backdrop{background:rgba(0,0,0,.35)}dialog#pdfDlg label.cb{display:flex;gap:8px;margin:8px 0}dialog#pdfDlg select{min-height:44px;font-size:16px;width:100%}
 @media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#15181c;--panel:#1e2227;--text:#e8eaed;--muted:#a0a8b2;--line:#343a42;--acc:#ff9a3c;--acc2:#3a2a1c;--ok:#6cc47e;--warn:#e0b050;--input:#171a1e}}
 *{box-sizing:border-box}
@@ -324,7 +326,9 @@ function render(){
   } else if(view==='GB'){ renderGB(m);
   } else if(view==='GAP' || view==='ANL'){
     const isG=view==='GAP'; const src=isG?D.GAP:D.ANL.map((x,i)=>({c:'A'+(i+1),x})); const store=isG?cur.g:cur.n;
-    m.append(el('h2',{text:isG?'Gefahrenabwehrpläne':'Anlagen'}), el('p',{cls:'muted',text:isG?'Haken setzen für die Pläne, die ins Konzept sollen. Ablauf, Zuständigkeiten und Risiko sind Vorschläge aus der Vorlage und können angepasst werden.':'Haken setzen für die Anlagen, die beigefügt werden.'}));
+    m.append(el('h2',{text:isG?'Gefahrenabwehrpläne':'Anlagen'}));
+    if(!isG){ renderFiles(m); m.append(el('h3',{text:'Anlagenverzeichnis'})); }
+    m.append(el('p',{cls:'muted',text:isG?'Haken setzen für die Pläne, die ins Konzept sollen. Ablauf, Zuständigkeiten und Risiko sind Vorschläge aus der Vorlage und können angepasst werden.':'Haken setzen für die Anlagen, die beigefügt werden.'}));
     for(const s of src){ const o=store[s.c]||(store[s.c]={}); const inp=el('input',{type:'checkbox'}); inp.checked=!!o.on;
       const ta=textArea('txt',o,isG?'Ergänzungen / Abweichungen, z. B. Durchsagetext (optional)':'Bemerkung, z. B. Dateiname (optional)');
       const box=el('div',{cls:'q'}); let ed=null;
@@ -447,8 +451,8 @@ function textBlocks(s){ // Freitext/Markdown -> Absätze und Listen
   flush(); return out;
 }
 function lab(it){ return it.c+' '+String(it.x||'').trim().replace(/^…\s*/,''); }
-const PARTS=[['k','Sicherheitskonzept (Stammdaten, Kapitel 1–10, Funktionsträger)'],['g','Gefährdungsbeurteilung (Risikobeurteilung)'],['p','Gefahrenabwehrpläne'],['a','Anlagenverzeichnis']];
-function pdfParts(){ try{ const v=JSON.parse(localStorage.getItem('sk_pdfparts')); if(v&&PARTS.some(([k])=>v[k])) return v; }catch(_){} return {k:true,g:true,p:true,a:true}; }
+const PARTS=[['k','Sicherheitskonzept (Stammdaten, Kapitel 1–10, Funktionsträger)'],['g','Gefährdungsbeurteilung (Risikobeurteilung)'],['p','Gefahrenabwehrpläne'],['a','Anlagenverzeichnis'],['f','Angehängte Pläne und Dateien (hinten angefügt)']];
+function pdfParts(){ try{ const v=JSON.parse(localStorage.getItem('sk_pdfparts')); if(v&&PARTS.some(([k])=>v[k])) return v; }catch(_){} return {k:true,g:true,p:true,a:true,f:true}; }
 function pdfDialog(btn){
   let dlg=document.getElementById('pdfDlg'); if(dlg) dlg.remove();
   const P=pdfParts(); const boxes={};
@@ -464,8 +468,8 @@ function pdfDialog(btn){
   document.body.append(dlg); upd(); dlg.showModal();
 }
 async function exportPdf(btn,P){
-  if(!P){ if(window.__pdfTest) P=window.__pdfParts||{k:true,g:true,p:true,a:true}; else { if(!cur){ alert('Bitte zuerst ein Konzept öffnen.'); return; } pdfDialog(btn); return; } }
-  const partName=P.k?'Sicherheitskonzept':[P.g&&'Gefährdungsbeurteilung',P.p&&'Gefahrenabwehrpläne',P.a&&'Anlagen'].filter(Boolean).join(' und ').replace(/ und (?=.* und )/g,', ');
+  if(!P){ if(window.__pdfTest) P=window.__pdfParts||{k:true,g:true,p:true,a:true,f:true}; else { if(!cur){ alert('Bitte zuerst ein Konzept öffnen.'); return; } pdfDialog(btn); return; } }
+  const partName=P.k?'Sicherheitskonzept':[P.g&&'Gefährdungsbeurteilung',P.p&&'Gefahrenabwehrpläne',(P.a||P.f)&&'Anlagen'].filter(Boolean).join(' und ').replace(/ und (?=.* und )/g,', ');
   if(!cur){ alert('Bitte zuerst ein Konzept öffnen.'); return; }
   const old=btn?btn.textContent:''; if(btn){ btn.disabled=true; btn.textContent='PDF wird erstellt …'; }
   try{
@@ -489,7 +493,7 @@ async function exportPdf(btn,P){
     if(a['0.3']) C.push({text:'Erstellt von: '+a['0.3'],fontSize:12,margin:[0,0,0,4]});
     C.push({text:'KJH Beratung GmbH · Sing Konzept + Beratung',fontSize:11,color:'#555',margin:[0,40,0,0]});
     }
-    if(P.k||[P.g,P.p,P.a].filter(Boolean).length>1) C.push({toc:{title:{text:'Inhaltsverzeichnis',style:'h1'},numberStyle:{fontSize:9}},pageBreak:'before'});
+    if(P.k||[P.g,P.p,P.a||P.f].filter(Boolean).length>1) C.push({toc:{title:{text:'Inhaltsverzeichnis',style:'h1'},numberStyle:{fontSize:9}},pageBreak:'before'});
     if(P.k){
     // Stammdaten-Tabellen
     const tblItems=D.K.filter(it=>it.t==='tbl');
@@ -528,7 +532,11 @@ async function exportPdf(btn,P){
     if(P.p) C.push(...pdfGap(!P.k));
     // Anlagen
     const an=D.ANL.map((x,i)=>[x,cur.n['A'+(i+1)]]).filter(([x,o])=>o&&o.on);
-    if(P.a&&an.length) C.push({text:'Anlagen',style:'h1',tocItem:true,margin:[0,24,0,8],pageBreak:P.k||P.g||P.p?undefined:'before'},{ol:an.map(([x,o])=>x+(o.txt&&o.txt.trim()?' ('+o.txt.trim()+')':''))});
+    let fsel=[]; if(P.f||P.a){ try{ await filesLoad(true); fsel=files.filter(f=>f.pdf!==false); }catch(_){ fsel=[]; } }
+    const anlB=[]; if(P.a&&an.length) anlB.push({ol:an.map(([x,o])=>x+(o.txt&&o.txt.trim()?' ('+o.txt.trim()+')':''))});
+    if(P.f&&fsel.length) anlB.push({text:'Angefügte Pläne und Dateien (folgen nach dieser Seite):',bold:true,margin:[0,8,0,4]},{ul:fsel.map((f,i)=>'Anlage P'+(i+1)+': '+(f.label||f.name))});
+    if(anlB.length) C.push({text:'Anlagen',style:'h1',tocItem:true,margin:[0,24,0,8],pageBreak:P.k||P.g||P.p?undefined:'before'},...anlB);
+    else if(P.f&&!P.k&&!P.g&&!P.p) C.push({text:'Anlagen',style:'h1',pageBreak:'before'},{text:'Keine Dateien zum Anfügen ausgewählt.'});
     const fH=121.6; let dd;
     if(LB){ const GR='#70706F', DOT={text:'  ·  ',color:ORANGE,bold:true};
       dd={pageSize:'A4',pageMargins:[71,80,57,64],
@@ -550,6 +558,11 @@ async function exportPdf(btn,P){
     }
     const fn=(title.replace(/[^\wäöüÄÖÜß -]+/g,'').trim().replace(/\s+/g,'_')||'Konzept')+'_'+partName.replace(/[ ,]+/g,'_')+'.pdf';
     const doc=pdfMake.createPdf(dd);
+    if(P.f&&fsel.length){ if(btn) btn.textContent='Pläne werden angefügt …';
+      let bytes=await new Promise(ok=>doc.getBuffer(ok));
+      bytes=await appendFiles(bytes,title,partName,standKurz,t=>{ if(btn) btn.textContent=t; });
+      if(window.__pdfTest){ let s=''; for(let i=0;i<bytes.length;i+=0x8000) s+=String.fromCharCode.apply(null,bytes.subarray(i,i+0x8000)); window.__pdfOut=btoa(s); return; }
+      const u=URL.createObjectURL(new Blob([bytes],{type:'application/pdf'})); const a=document.createElement('a'); a.href=u; a.download=fn; document.body.append(a); a.click(); setTimeout(()=>{ URL.revokeObjectURL(u); a.remove(); },4000); return; }
     if(window.__pdfTest){ doc.getBase64(b=>{ window.__pdfOut=b; }); return; }
     doc.download(fn);
   }catch(e){ alert('PDF-Export fehlgeschlagen: '+e.message); console.error(e); }
@@ -717,6 +730,92 @@ function pdfGap(withF){
     if(o.txt&&o.txt.trim()) out.push({text:'Ergänzungen / Abweichungen',style:'h3'},...textBlocks(o.txt));
   });
   return out;
+}
+
+// Pläne und Dateien anhängen (Firestore: konzepte/<id>/dateien/<fid> + teile/<n>, base64-Stücke, kostenlos im Spark-Tarif)
+const FILE_MAX=15*1024*1024, CHUNK=700000;
+let files=[], filesFor=null, filesBusy='';
+async function filesLoad(force){ if(!curId||!db) { files=[]; return files; } if(!force && filesFor===curId) return files;
+  const r=await api('GET','konzepte/'+curId+'/dateien',null,'&pageSize=300'); filesFor=curId;
+  files=((r&&r.documents)||[]).map(d=>Object.assign({id:d.name.split('/').pop()},decDoc(d))).sort((a,b)=>(a.order||0)-(b.order||0)||(a.at||0)-(b.at||0));
+  return files; }
+const b64=buf=>{ let s=''; const u=new Uint8Array(buf); for(let i=0;i<u.length;i+=0x8000) s+=String.fromCharCode.apply(null,u.subarray(i,i+0x8000)); return btoa(s); };
+const unb64=s=>{ const b=atob(s), u=new Uint8Array(b.length); for(let i=0;i<b.length;i++) u[i]=b.charCodeAt(i); return u; };
+async function shrinkImage(file){ // große Fotos/Scans verkleinern (max. 2400 px, JPEG)
+  const url=URL.createObjectURL(file);
+  try{ const img=await new Promise((ok,err)=>{ const i=new Image(); i.onload=()=>ok(i); i.onerror=()=>err(new Error('Bild nicht lesbar')); i.src=url; });
+    const mx=2400, sc=Math.min(1,mx/Math.max(img.naturalWidth,img.naturalHeight));
+    if(sc===1 && file.size<1.5e6 && /jpe?g|png/.test(file.type)) return {buf:await file.arrayBuffer(),type:file.type};
+    const c=document.createElement('canvas'); c.width=Math.round(img.naturalWidth*sc); c.height=Math.round(img.naturalHeight*sc);
+    const x=c.getContext('2d'); x.fillStyle='#fff'; x.fillRect(0,0,c.width,c.height); x.drawImage(img,0,0,c.width,c.height);
+    const blob=await new Promise(ok=>c.toBlob(ok,'image/jpeg',0.85)); return {buf:await blob.arrayBuffer(),type:'image/jpeg'};
+  } finally { URL.revokeObjectURL(url); } }
+async function fileUpload(list,onstep){
+  for(const f of list){
+    const isPdf=f.type==='application/pdf'||/\.pdf$/i.test(f.name), isImg=/^image\//.test(f.type);
+    if(!isPdf&&!isImg){ alert('„'+f.name+'“: nur PDF oder Bilder (JPG, PNG) möglich.'); continue; }
+    onstep&&onstep('Lade „'+f.name+'“ hoch …');
+    let buf,type; if(isPdf){ buf=await f.arrayBuffer(); type='application/pdf'; } else ({buf,type}=await shrinkImage(f));
+    if(buf.byteLength>FILE_MAX){ alert('„'+f.name+'“ ist zu groß ('+(buf.byteLength/1048576).toFixed(1)+' MB). Höchstens 15 MB je Datei. Tipp: PDF verkleinern oder als Bild exportieren.'); continue; }
+    const s=b64(buf), n=Math.ceil(s.length/CHUNK), fid='f'+rid(16);
+    for(let i=0;i<n;i++){ onstep&&onstep('Lade „'+f.name+'“ hoch … '+Math.round(i/n*100)+' %'); await api('PATCH','konzepte/'+curId+'/dateien/'+fid+'/teile/'+i,{fields:{d:{stringValue:s.slice(i*CHUNK,(i+1)*CHUNK)}}}); }
+    const order=files.length?Math.max(...files.map(x=>x.order||0))+1:1;
+    const meta={name:f.name,type,size:buf.byteLength,n,label:f.name.replace(/\.[^.]+$/,'').replace(/[_]+/g,' '),pdf:true,order,at:Date.now(),by:myName()||''};
+    await api('PATCH','konzepte/'+curId+'/dateien/'+fid,{fields:encFields(meta)}); files.push(Object.assign({id:fid},meta));
+  }
+  onstep&&onstep('');
+}
+async function fileMeta(f,patch){ Object.assign(f,patch); const keys=Object.keys(patch);
+  await api('PATCH','konzepte/'+curId+'/dateien/'+f.id,{fields:encFields(patch)},keys.map(k=>'&updateMask.fieldPaths='+k).join('')); }
+async function fileBytes(f){ const parts=[]; for(let i=0;i<f.n;i++){ const d=await api('GET','konzepte/'+curId+'/dateien/'+f.id+'/teile/'+i); if(!d) throw new Error('Teil '+i+' von „'+f.name+'“ fehlt'); parts.push(decDoc(d).d); } return unb64(parts.join('')); }
+async function fileDelete(f){ for(let i=0;i<f.n;i++) await api('DELETE','konzepte/'+curId+'/dateien/'+f.id+'/teile/'+i); await api('DELETE','konzepte/'+curId+'/dateien/'+f.id); files=files.filter(x=>x!==f); }
+async function fileOpen(f){ const w=window.open('','_blank'); try{ const u=URL.createObjectURL(new Blob([await fileBytes(f)],{type:f.type})); if(w) w.location=u; else location.href=u; }catch(e){ if(w) w.close(); alert('Öffnen fehlgeschlagen: '+e.message); } }
+function renderFiles(m){
+  const box=el('div',{cls:'q'}); m.append(el('h3',{text:'Pläne und Dateien'}), el('p',{cls:'muted',text:'Lagepläne, Rettungswegpläne, Bestuhlungspläne usw. als PDF oder Bild (JPG, PNG) hochladen. Mit Haken „im PDF“ werden sie beim PDF-Export als Anlage hinten angefügt. Große Fotos werden automatisch verkleinert, höchstens 15 MB je Datei.'}), box);
+  if(!db||!curId){ box.append(el('p',{cls:'muted',text:'Dateien können nur bei Online-Speicherung angehängt werden.'})); return; }
+  const fi=el('input',{type:'file',accept:'application/pdf,.pdf,image/*',multiple:true,hidden:true});
+  const st=el('span',{cls:'muted'});
+  const up=el('button',{cls:'pri',text:'+ Plan / Datei hochladen',disabled:readOnly,onclick:()=>fi.click()});
+  const list=el('div');
+  fi.addEventListener('change',async()=>{ const L=[...fi.files]; fi.value=''; if(!L.length) return; up.disabled=true;
+    try{ await fileUpload(L,t=>{ st.textContent=t; }); }catch(e){ alert('Hochladen fehlgeschlagen: '+e.message+(String(e.message).includes('403')?' (Freigabe in den Datenbank-Regeln fehlt noch.)':'')); }
+    up.disabled=false; st.textContent=''; draw(); });
+  box.append(el('div',{cls:'row'},[up,st]),fi,list);
+  const draw=()=>{ list.replaceChildren();
+    if(!files.length){ list.append(el('p',{cls:'muted',text:'Noch keine Dateien angehängt.'})); return; }
+    files.forEach((f,i)=>{ const lb=el('input',{type:'text','aria-label':'Bezeichnung'}); lb.value=f.label||''; lb.disabled=readOnly;
+      let t=null; lb.addEventListener('input',()=>{ clearTimeout(t); t=setTimeout(()=>fileMeta(f,{label:lb.value}).catch(()=>{}),800); });
+      const cb=el('input',{type:'checkbox'}); cb.checked=f.pdf!==false; cb.disabled=readOnly; cb.addEventListener('change',()=>fileMeta(f,{pdf:cb.checked}).catch(()=>{}));
+      const mv=async d=>{ const j=i+d; const a=files[i], b=files[j]; files[i]=b; files[j]=a; files.forEach((x,k)=>x.order=k+1); draw(); await Promise.all([fileMeta(a,{order:a.order}),fileMeta(b,{order:b.order})]).catch(()=>{}); };
+      list.append(el('div',{cls:'fileRow'},[
+        el('span',{cls:'code',text:'Anlage P'+(i+1)}), el('div',{cls:'fileMain'},[lb, el('span',{cls:'hint',text:f.name+' · '+(f.size/1048576).toFixed(1)+' MB'+(f.type==='application/pdf'?' · PDF':' · Bild')})]),
+        el('label',{cls:'cb'},[cb,'im PDF']),
+        el('button',{text:'Öffnen',onclick:()=>fileOpen(f)}),
+        el('button',{text:'↑','aria-label':'nach oben',disabled:readOnly||i===0,onclick:()=>mv(-1)}),
+        el('button',{text:'✕','aria-label':'Datei löschen',disabled:readOnly,onclick:async()=>{ if(!confirm('„'+f.name+'“ endgültig löschen?')) return; try{ await fileDelete(f); }catch(e){ alert('Löschen fehlgeschlagen: '+e.message); } draw(); }})])); });
+  };
+  list.append(el('p',{cls:'muted',text:'Lädt …'}));
+  filesLoad(true).then(draw).catch(e=>{ list.replaceChildren(el('p',{cls:'muted',text:/403/.test(e.message)?'Dateiablage ist noch nicht freigeschaltet (Datenbank-Regeln).':'Dateien konnten nicht geladen werden.'})); });
+}
+// PDF: Dateien hinten anfügen
+async function appendFiles(pdfBytes,title,partName,stand,onstep){
+  await filesLoad(true); const sel=files.filter(f=>f.pdf!==false); if(!sel.length) return pdfBytes;
+  await loadScript('lib/pdf-lib.min.js'); const {PDFDocument,StandardFonts,rgb}=PDFLib;
+  const doc=await PDFDocument.load(pdfBytes); const font=await doc.embedFont(StandardFonts.Helvetica), bold=await doc.embedFont(StandardFonts.HelveticaBold);
+  const safe=s=>String(s||'').replace(/[^\x20-\x7E -ÿ€–—„“”‚‘’·•]/g,'?');
+  for(let i=0;i<sel.length;i++){ const f=sel[i]; onstep&&onstep('Anlage '+(i+1)+' von '+sel.length+' …');
+    const bytes=await fileBytes(f); const cap='Anlage P'+(i+1)+': '+(f.label||f.name);
+    if(f.type==='application/pdf'){ let src; try{ src=await PDFDocument.load(bytes,{ignoreEncryption:true}); }catch(e){ alert('„'+f.name+'“ konnte nicht eingebunden werden (geschützt oder beschädigt).'); continue; }
+      const pages=await doc.copyPages(src,src.getPageIndices());
+      pages.forEach((p,k)=>{ doc.addPage(p); if(k===0){ const {width}=p.getSize(); p.drawRectangle({x:0,y:p.getHeight()-18,width,height:18,color:rgb(1,1,1),opacity:0.85}); p.drawText(safe(cap),{x:12,y:p.getHeight()-13,size:8,font:bold,color:rgb(0.24,0.24,0.23)}); } }); }
+    else { const img=/png/.test(f.type)?await doc.embedPng(bytes):await doc.embedJpg(bytes);
+      const land=img.width>img.height; const W=land?841.89:595.28, H=land?595.28:841.89; const p=doc.addPage([W,H]);
+      p.drawText(safe(cap),{x:36,y:H-34,size:11,font:bold,color:rgb(0.94,0.49,0)});
+      p.drawText(safe(title+' · '+partName+' · Stand '+stand),{x:36,y:H-48,size:7.5,font,color:rgb(0.44,0.44,0.44)});
+      const bw=W-72, bh=H-100, sc=Math.min(bw/img.width,bh/img.height); const w=img.width*sc, h=img.height*sc;
+      p.drawImage(img,{x:(W-w)/2,y:36+(bh-h)/2,width:w,height:h}); }
+  }
+  return await doc.save();
 }
 
 async function download(filename,data){ const msg=$('#expMsg'); try{ const b=data instanceof Blob?data:new Blob([data],{type:/\.json$/.test(filename)?'application/json':'text/markdown'}); const a=document.createElement('a'); a.href=URL.createObjectURL(b); a.download=filename; document.body.append(a); a.click(); setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},1000); if(msg) msg.textContent='Datei „'+filename+'“ bereitgestellt.'; }catch(e){ if(msg) msg.textContent='Download abgebrochen oder nicht möglich.'; } }
