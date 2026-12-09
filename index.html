@@ -23,6 +23,7 @@
 .rgrid{display:grid;grid-template-columns:auto auto auto 1fr;gap:6px 12px;align-items:center;margin:4px 0 8px}.rgrid select{min-height:40px;font-size:16px;width:64px;border:1px solid var(--line);border-radius:6px;background:var(--input);color:inherit}
 .gapd{margin:8px 0}.gapd td textarea{min-height:44px}.gapd td:nth-child(3),.gapd td:nth-child(4){width:120px}.gapd td:last-child{white-space:nowrap}
 
+.anl.off{opacity:.75}.anlh{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap}.anlnr{background:var(--acc2);color:var(--acc);font-weight:700;border-radius:6px;padding:2px 8px;font-size:14px;white-space:nowrap}.anlnr.none{background:none;color:var(--muted);font-weight:400}.anl .row{margin-top:6px}.anl select{min-height:40px;font-size:15px;margin:4px 0 8px}
 .fileRow{display:flex;gap:8px;align-items:center;flex-wrap:wrap;border-top:1px solid var(--line);padding:8px 0}.fileMain{flex:1;min-width:200px}.fileRow label.cb{white-space:nowrap}
 dialog#pdfDlg{border:1px solid var(--line);border-radius:10px;background:var(--panel);color:var(--text);padding:16px 20px;max-width:520px;width:92vw}dialog#pdfDlg::backdrop{background:rgba(0,0,0,.35)}dialog#pdfDlg label.cb{display:flex;gap:8px;margin:8px 0}dialog#pdfDlg select{min-height:44px;font-size:16px;width:100%}
 @media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#15181c;--panel:#1e2227;--text:#e8eaed;--muted:#a0a8b2;--line:#343a42;--acc:#ff9a3c;--acc2:#3a2a1c;--ok:#6cc47e;--warn:#e0b050;--input:#171a1e}}
@@ -246,7 +247,7 @@ function renderNavCounts(){
   const fc=document.querySelector('[data-cnt="F"]'); if(fc) fc.textContent=Object.values(cur.f).filter(v=>v&&v.name).length+'/'+D.F.length;
   const gc=document.querySelector('[data-cnt="GAP"]'); if(gc) gc.textContent=Object.values(cur.g).filter(v=>v&&v.on).length+'/'+D.GAP.length;
   const bc=document.querySelector('[data-cnt="GB"]'); if(bc) bc.textContent=gbRows(false).length;
-  const ac=document.querySelector('[data-cnt="ANL"]'); if(ac) ac.textContent=Object.values(cur.n).filter(v=>v&&v.on).length+'/'+D.ANL.length;
+  const ac=document.querySelector('[data-cnt="ANL"]'); if(ac) ac.textContent=Object.values(cur.n).filter(v=>v&&v.on).length||'';
   const rc=document.querySelector('[data-cnt="RES"]'); if(rc) rc.textContent=results.length||'';
   const hc=document.querySelector('[data-cnt="HAZ"]'); if(hc) hc.textContent=activeLinks().length;
 }
@@ -324,10 +325,10 @@ function render(){
       tb.append(el('tr',{},[el('td',{},[el('span',{cls:'code',text:f.c}),f.x]), cell('name'), cell('kontakt')])); }
     m.append(el('div',{cls:'tbl'},el('table',{},[el('thead',{},el('tr',{},['Funktion','Name / Firma','Erreichbarkeit'].map(t=>el('th',{text:t})))), tb])));
   } else if(view==='GB'){ renderGB(m);
+  } else if(view==='ANL'){ renderAnlagen(m);
   } else if(view==='GAP' || view==='ANL'){
     const isG=view==='GAP'; const src=isG?D.GAP:D.ANL.map((x,i)=>({c:'A'+(i+1),x})); const store=isG?cur.g:cur.n;
     m.append(el('h2',{text:isG?'Gefahrenabwehrpläne':'Anlagen'}));
-    if(!isG){ renderFiles(m); m.append(el('h3',{text:'Anlagenverzeichnis'})); }
     m.append(el('p',{cls:'muted',text:isG?'Haken setzen für die Pläne, die ins Konzept sollen. Ablauf, Zuständigkeiten und Risiko sind Vorschläge aus der Vorlage und können angepasst werden.':'Haken setzen für die Anlagen, die beigefügt werden.'}));
     for(const s of src){ const o=store[s.c]||(store[s.c]={}); const inp=el('input',{type:'checkbox'}); inp.checked=!!o.on;
       const ta=textArea('txt',o,isG?'Ergänzungen / Abweichungen, z. B. Durchsagetext (optional)':'Bemerkung, z. B. Dateiname (optional)');
@@ -531,12 +532,17 @@ async function exportPdf(btn,P){
     if(P.g) C.push(...pdfRisk());
     if(P.p) C.push(...pdfGap(!P.k));
     // Anlagen
-    const an=D.ANL.map((x,i)=>[x,cur.n['A'+(i+1)]]).filter(([x,o])=>o&&o.on);
-    let fsel=[]; if(P.f||P.a){ try{ await filesLoad(true); fsel=files.filter(f=>f.pdf!==false); }catch(_){ fsel=[]; } }
-    const anlB=[]; if(P.a&&an.length) anlB.push({ol:an.map(([x,o])=>x+(o.txt&&o.txt.trim()?' ('+o.txt.trim()+')':''))});
-    if(P.f&&fsel.length) anlB.push({text:'Pläne und Dateien:',bold:true,margin:[0,8,0,4]},{stack:fsel.map((f,i)=>f.type==='link'?{columns:[{width:'*',stack:[{text:'Anlage P'+(i+1)+': '+(f.label||'Plan'),bold:true},{text:f.url,link:f.url,color:'#1a5fb4',fontSize:8},{text:'Abruf über den Link oder QR-Code',fontSize:7.5,color:'#666'}]},{width:70,qr:f.url,fit:70}],margin:[0,0,0,8],unbreakable:true}:{text:'Anlage P'+(i+1)+': '+(f.label||f.name)+' (angefügt)',margin:[0,0,0,4]})});
-    if(anlB.length) C.push({text:'Anlagen',style:'h1',tocItem:true,margin:[0,24,0,8],pageBreak:P.k||P.g||P.p?undefined:'before'},...anlB);
-    else if(P.f&&!P.k&&!P.g&&!P.p) C.push({text:'Anlagen',style:'h1',pageBreak:'before'},{text:'Keine Dateien zum Anfügen ausgewählt.'});
+    let anl=[]; if(P.a||P.f){ try{ await filesLoad(true); }catch(_){} anl=anlList(); }
+    const fsel=P.f?anl.flatMap(a=>a.files):[];
+    if(P.a&&anl.length){ const blk=[];
+      for(const a of anl){ const st=[{text:[{text:'Anlage '+a.nr+': ',bold:true},{text:a.title,bold:true}]}];
+        if(a.txt) st.push({text:runs(a.txt),fontSize:9,color:'#555'});
+        a.files.forEach((f,i)=>{ const sub=a.files.length>1?a.nr+'.'+(i+1)+' ':'';
+          if(f.type==='link') st.push({columns:[{width:'*',stack:[{text:sub+(f.label||'Plan (Link)'),fontSize:9},{text:f.url,link:f.url,color:'#1a5fb4',fontSize:8},{text:'Abruf über den Link oder QR-Code',fontSize:7.5,color:'#666'}]},{width:64,qr:f.url,fit:64}],margin:[10,3,0,3],unbreakable:true});
+          else st.push({text:sub+(f.label||f.name)+(P.f?' (angefügt)':''),fontSize:9,margin:[10,1,0,1]}); });
+        blk.push({stack:st,margin:[0,0,0,8]}); }
+      C.push({text:'Anlagenverzeichnis',style:'h1',tocItem:true,pageBreak:'before'},...blk); }
+    else if(P.f&&!P.k&&!P.g&&!P.p&&!fsel.length) C.push({text:'Anlagen',style:'h1',pageBreak:'before'},{text:'Keine Dateien zum Anfügen vorhanden.'});
     const fH=121.6; let dd;
     if(LB){ const GR='#70706F', DOT={text:'  ·  ',color:ORANGE,bold:true};
       dd={pageSize:'A4',pageMargins:[71,80,57,64],
@@ -804,12 +810,12 @@ function renderFiles(m){
 }
 // PDF: Dateien hinten anfügen
 async function appendFiles(pdfBytes,title,partName,stand,onstep){
-  await filesLoad(true); const all=files.filter(f=>f.pdf!==false); const sel=all.filter(f=>f.type!=='link'); if(!sel.length) return pdfBytes;
+  await filesLoad(true); const sel=anlList().flatMap(a=>a.files).filter(f=>f.type!=='link'); if(!sel.length) return pdfBytes;
   await loadScript('lib/pdf-lib.min.js'); const {PDFDocument,StandardFonts,rgb}=PDFLib;
   const doc=await PDFDocument.load(pdfBytes); const font=await doc.embedFont(StandardFonts.Helvetica), bold=await doc.embedFont(StandardFonts.HelveticaBold);
   const safe=s=>String(s||'').replace(/[^\x20-\x7E -ÿ€–—„“”‚‘’·•]/g,'?');
   for(let i=0;i<sel.length;i++){ const f=sel[i]; onstep&&onstep('Anlage '+(i+1)+' von '+sel.length+' …');
-    const bytes=await fileBytes(f); const cap='Anlage P'+(all.indexOf(f)+1)+': '+(f.label||f.name);
+    const bytes=await fileBytes(f); const cap=f._cap||(f.label||f.name);
     if(f.type==='application/pdf'){ let src; try{ src=await PDFDocument.load(bytes,{ignoreEncryption:true}); }catch(e){ alert('„'+f.name+'“ konnte nicht eingebunden werden (geschützt oder beschädigt).'); continue; }
       const pages=await doc.copyPages(src,src.getPageIndices());
       pages.forEach((p,k)=>{ doc.addPage(p); if(k===0){ const {width}=p.getSize(); p.drawRectangle({x:0,y:p.getHeight()-18,width,height:18,color:rgb(1,1,1),opacity:0.85}); p.drawText(safe(cap),{x:12,y:p.getHeight()-13,size:8,font:bold,color:rgb(0.24,0.24,0.23)}); } }); }
@@ -821,6 +827,68 @@ async function appendFiles(pdfBytes,title,partName,stand,onstep){
       p.drawImage(img,{x:(W-w)/2,y:36+(bh-h)/2,width:w,height:h}); }
   }
   return await doc.save();
+}
+
+// Anlagen: ein Bereich – jede Anlage mit Titel, Bemerkung und eigenen Dateien/Links
+function anlDefs(){ const L=D.ANL.map((x,i)=>({c:'A'+(i+1),x}));
+  for(const k of Object.keys(cur.n||{})) if(k[0]==='X'&&cur.n[k]&&cur.n[k].title!==undefined) L.push({c:k,x:cur.n[k].title,custom:true});
+  return L; }
+function anlFiles(c){ const ids=((cur.n[c]||{}).files)||[]; return ids.map(id=>files.find(f=>f.id===id)).filter(Boolean); }
+function anlUnassigned(){ const used=new Set(); for(const k in cur.n) ((cur.n[k]||{}).files||[]).forEach(id=>used.add(id)); return files.filter(f=>!used.has(f.id)); }
+function anlList(){ // für PDF: nummerierte Anlagen mit Dateien
+  const out=[]; let nr=0;
+  for(const a of anlDefs()){ const o=cur.n[a.c]; if(!o||!o.on) continue; const fs=anlFiles(a.c).filter(f=>f.pdf!==false); if(!fs.length) continue; nr++; out.push({c:a.c,nr,title:(a.custom?(o.title||'Anlage'):a.x),txt:(o.txt||'').trim(),files:fs}); }
+  const rest=anlUnassigned().filter(f=>f.pdf!==false); if(rest.length){ nr++; out.push({c:'_rest',nr,title:'Weitere Pläne und Dateien',txt:'',files:rest}); }
+  out.forEach(a=>a.files.forEach((f,i)=>{ f._cap='Anlage '+a.nr+(a.files.length>1?'.'+(i+1):'')+': '+a.title+(f.label&&f.label!==a.title?' – '+f.label:''); }));
+  return out; }
+async function addLink(onDone){ const url=(prompt('Freigabe-Link zum Plan (z. B. aus Cloudplan):')||'').trim(); if(!url) return null;
+  if(!/^https:\/\/\S+$/i.test(url)){ alert('Bitte einen vollständigen Link mit https:// eingeben.'); return null; }
+  const label=(prompt('Bezeichnung (optional):','')||'').trim(); const fid='f'+rid(16); const order=files.length?Math.max(...files.map(x=>x.order||0))+1:1;
+  const meta={name:url,type:'link',url,size:0,n:0,label,pdf:true,order,at:Date.now(),by:myName()||''};
+  try{ await api('PATCH','konzepte/'+curId+'/dateien/'+fid,{fields:encFields(meta)}); files.push(Object.assign({id:fid},meta)); return fid; }
+  catch(e){ alert('Speichern fehlgeschlagen: '+e.message); return null; } }
+function renderAnlagen(m){
+  m.append(el('h2',{text:'Anlagen'}), el('p',{cls:'muted',text:'Anlage anhaken, dann direkt in der Zeile Datei (PDF, JPG, PNG, bis 15 MB) hochladen oder einen Link (z. B. Cloudplan) eintragen. Im PDF-Export entsteht daraus das Anlagenverzeichnis; Dateien werden hinten angefügt, Links erscheinen mit QR-Code. Anlagen ohne Datei oder Link werden weggelassen, die Nummern laufen lückenlos.'}));
+  const online=!!(db&&curId); const list=el('div'); m.append(list);
+  const addRow=el('div',{cls:'row'},[el('button',{text:'+ Eigene Anlage',disabled:readOnly,onclick:()=>{ const t=(prompt('Titel der Anlage:')||'').trim(); if(!t) return; cur.n['X'+rid(8)]={on:true,title:t}; changed(); draw(); }})]);
+  m.append(addRow);
+  const fileLine=(f,c)=>{ const lb=el('input',{type:'text','aria-label':'Bezeichnung',placeholder:'Bezeichnung (optional)'}); lb.value=f.label||''; lb.disabled=readOnly;
+    let t=null; lb.addEventListener('input',()=>{ clearTimeout(t); t=setTimeout(()=>fileMeta(f,{label:lb.value}).catch(()=>{}),800); });
+    const cb=el('input',{type:'checkbox'}); cb.checked=f.pdf!==false; cb.disabled=readOnly; cb.addEventListener('change',()=>fileMeta(f,{pdf:cb.checked}).catch(()=>{}));
+    return el('div',{cls:'fileRow'},[el('span',{cls:'code',text:f.type==='link'?'🔗':(f.type==='application/pdf'?'PDF':'Bild')}),
+      el('div',{cls:'fileMain'},[lb, el('span',{cls:'hint',text:f.type==='link'?f.url:f.name+' · '+(f.size/1048576).toFixed(1)+' MB'})]),
+      el('label',{cls:'cb'},[cb,'im PDF']),
+      el('button',{text:'Öffnen',onclick:()=>f.type==='link'?window.open(f.url,'_blank','noopener'):fileOpen(f)}),
+      el('button',{text:'✕','aria-label':'Datei entfernen',disabled:readOnly,onclick:async()=>{ if(!confirm('„'+(f.label||f.name)+'“ endgültig entfernen?')) return;
+        try{ await fileDelete(f); for(const k in cur.n){ const o=cur.n[k]; if(o&&o.files&&o.files.includes(f.id)){ o.files=o.files.filter(x=>x!==f.id); } } changed(); }catch(e){ alert('Löschen fehlgeschlagen: '+e.message); } draw(); }})]); };
+  const draw=()=>{ list.replaceChildren(); const NUM={}; anlList().forEach(x=>NUM[x.c]=x.nr);
+    for(const a of anlDefs()){ const o=cur.n[a.c]||(cur.n[a.c]={}); const box=el('div',{cls:'q anl'+(o.on?'':' off')});
+      const inp=el('input',{type:'checkbox'}); inp.checked=!!o.on; inp.disabled=readOnly; inp.addEventListener('change',()=>{ o.on=inp.checked; changed(); draw(); });
+      const head=a.custom?(()=>{ const t=el('input',{type:'text','aria-label':'Titel'}); t.value=o.title||''; t.disabled=readOnly; t.addEventListener('input',()=>{ o.title=t.value; changed(); }); return t; })():el('span',{},[el('span',{cls:'code',text:a.c}),a.x]);
+      const fs=anlFiles(a.c); const num=NUM[a.c];
+      box.append(el('div',{cls:'anlh'},[el('label',{cls:'cb'},[inp,head]), el('span',{cls:'anlnr'+(num?'':' none'),text:num?'Anlage '+num:(o.on?'ohne Datei, wird nicht nummeriert':'')})]));
+      if(o.on){
+        fs.forEach(f=>box.append(fileLine(f,a.c)));
+        const fi=el('input',{type:'file',accept:'application/pdf,.pdf,image/*',multiple:true,hidden:true}); const st=el('span',{cls:'muted'});
+        const assign=ids=>{ ids=ids.filter(Boolean); if(!ids.length) return; o.files=(o.files||[]).concat(ids); changed(); draw(); };
+        fi.addEventListener('change',async()=>{ const L=[...fi.files]; fi.value=''; if(!L.length) return; const before=new Set(files.map(f=>f.id));
+          try{ await fileUpload(L,t=>{ st.textContent=t; }); }catch(e){ alert('Hochladen fehlgeschlagen: '+e.message); }
+          assign(files.filter(f=>!before.has(f.id)).map(f=>f.id)); st.textContent=''; });
+        box.append(el('div',{cls:'row'},[el('button',{text:'+ Datei',disabled:readOnly||!online,onclick:()=>fi.click()}), el('button',{text:'+ Link',disabled:readOnly||!online,onclick:async()=>assign([await addLink()])}),
+          a.custom?el('button',{text:'Anlage löschen',disabled:readOnly||fs.length>0,title:fs.length?'Erst die Dateien entfernen':'',onclick:()=>{ if(confirm('Anlage löschen?')){ delete cur.n[a.c]; changed(); draw(); } }}):null, st]), fi, textArea('txt',o,'Bemerkung, z. B. „liegt separat vor“ (optional)'));
+      }
+      list.append(box); }
+    const rest=anlUnassigned();
+    if(rest.length){ const box=el('div',{cls:'q anl'},[el('div',{cls:'anlh'},[el('span',{cls:'lbl',text:'Weitere Pläne und Dateien (keiner Anlage zugeordnet)'}), NUM._rest?el('span',{cls:'anlnr',text:'Anlage '+NUM._rest}):null])]);
+      rest.forEach(f=>{ const sel=el('select',{'aria-label':'Anlage zuordnen'}); sel.append(el('option',{value:'',text:'Zuordnen zu …'}));
+        anlDefs().forEach(a=>sel.append(el('option',{value:a.c,text:(a.custom?'':a.c+' ')+(a.custom?(cur.n[a.c].title||'Anlage'):a.x)}))); sel.disabled=readOnly;
+        sel.addEventListener('change',()=>{ if(!sel.value) return; const o=cur.n[sel.value]||(cur.n[sel.value]={}); o.on=true; o.files=(o.files||[]).concat([f.id]); changed(); draw(); });
+        box.append(fileLine(f), sel); });
+      list.append(box); }
+    if(readOnly) for(const x of list.querySelectorAll('textarea,input,select,button')) if(!/Öffnen/.test(x.textContent)) x.disabled=true;
+  };
+  draw();
+  if(online) filesLoad(true).then(draw).catch(e=>{ list.prepend(el('div',{cls:'banner',text:'Dateien konnten nicht geladen werden.'})); });
 }
 
 async function download(filename,data){ const msg=$('#expMsg'); try{ const b=data instanceof Blob?data:new Blob([data],{type:/\.json$/.test(filename)?'application/json':'text/markdown'}); const a=document.createElement('a'); a.href=URL.createObjectURL(b); a.download=filename; document.body.append(a); a.click(); setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},1000); if(msg) msg.textContent='Datei „'+filename+'“ bereitgestellt.'; }catch(e){ if(msg) msg.textContent='Download abgebrochen oder nicht möglich.'; } }
