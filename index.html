@@ -298,8 +298,8 @@ function render(){
     const tb=el('tbody');
     for(const f of D.F){ const o=cur.f[f.c]||(cur.f[f.c]={});
       const cell=k=>{ const i=el('input',{type:'text','aria-label':k}); i.value=o[k]||''; i.addEventListener('input',()=>{ o[k]=i.value; changed(); }); return el('td',{},i); };
-      tb.append(el('tr',{},[el('td',{},[el('span',{cls:'code',text:f.c}),f.x]), cell('name'), cell('kontakt'), cell('bem')])); }
-    m.append(el('div',{cls:'tbl'},el('table',{},[el('thead',{},el('tr',{},['Funktion','Name / Firma','Erreichbarkeit','Bemerkung'].map(t=>el('th',{text:t})))), tb])));
+      tb.append(el('tr',{},[el('td',{},[el('span',{cls:'code',text:f.c}),f.x]), cell('name'), cell('kontakt')])); }
+    m.append(el('div',{cls:'tbl'},el('table',{},[el('thead',{},el('tr',{},['Funktion','Name / Firma','Erreichbarkeit'].map(t=>el('th',{text:t})))), tb])));
   } else if(view==='GAP' || view==='ANL'){
     const isG=view==='GAP'; const src=isG?D.GAP:D.ANL.map((x,i)=>({c:'A'+(i+1),x})); const store=isG?cur.g:cur.n;
     m.append(el('h2',{text:isG?'Gefahrenabwehrpläne':'Anlagen'}), el('p',{cls:'muted',text:isG?'Haken setzen für die Pläne, die ins Konzept sollen. Anpassungen in das Textfeld.':'Haken setzen für die Anlagen, die beigefügt werden.'}));
@@ -373,9 +373,9 @@ function toMarkdown(){
     }
     L.push('');
   }
-  const fs=D.F.filter(f=>cur.f[f.c]&&(cur.f[f.c].name||cur.f[f.c].kontakt||cur.f[f.c].bem));
+  const fs=D.F.filter(f=>cur.f[f.c]&&(cur.f[f.c].name||cur.f[f.c].kontakt));
   L.push('## Funktionsträger','');
-  if(fs.length){ L.push('| Code | Funktion | Name / Firma | Erreichbarkeit | Bemerkung |','|---|---|---|---|---|'); fs.forEach(f=>{ const o=cur.f[f.c]; L.push('| '+[f.c,f.x,o.name||'',o.kontakt||'',o.bem||''].map(s=>String(s).replace(/\|/g,'/')).join(' | ')+' |'); }); } else L.push('(keine Angaben)');
+  if(fs.length){ L.push('| Code | Funktion | Name / Firma | Erreichbarkeit |','|---|---|---|---|'); fs.forEach(f=>{ const o=cur.f[f.c]; L.push('| '+[f.c,f.x,o.name||'',o.kontakt||''].map(s=>String(s).replace(/\|/g,'/')).join(' | ')+' |'); }); } else L.push('(keine Angaben)');
   L.push('','## Gefahrenabwehrpläne','');
   D.GAP.forEach(g=>{ const o=cur.g[g.c]; if(o&&o.on){ L.push('- '+g.c+' '+g.x); if(o.txt&&o.txt.trim()) L.push('  Abweichung: '+o.txt.trim()); } });
   L.push('','## Anlagen','');
