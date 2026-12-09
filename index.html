@@ -356,7 +356,7 @@ function render(){
     m.append(el('p',{cls:'muted',id:'expMsg'}));
   } else if(view==='EXP'){
     m.append(el('h2',{text:'Export / Konzept erstellen'}),
-      el('p',{text:'Claude liest die gespeicherten Eingaben direkt. Unter „Recherche & Maßnahmen“ kannst du Recherche, Maßnahmenkatalog und Konzept anfordern, oder du schreibst im Chat „Erstelle das Konzept „'+titleOf(cur)+'“ aus dem Assistenten“. Der Export hier dient als Sicherung.'}));
+      el('p',{text:'Claude liest die gespeicherten Eingaben direkt. Unter „Recherche & Maßnahmen“ kannst du Recherche, Maßnahmenkatalog und Konzept anfordern, oder du schreibst im Chat „Erstelle das Konzept „'+titleOf(cur)+'“ aus der Sicherheitskonzept-APP“. Der Export hier dient als Sicherung.'}));
     const md=toMarkdown(); const pre=el('pre',{text:md});
     const row=el('div',{cls:'row'});
     row.append(el('button',{cls:'pri',text:'Als PDF exportieren (Briefpapier)',onclick:e=>exportPdf(e.currentTarget)}));
