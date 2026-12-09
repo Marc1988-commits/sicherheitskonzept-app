@@ -3,22 +3,25 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Sicherheitskonzept-Assistent</title>
-<meta name="robots" content="noindex,nofollow">
+<title>Sicherheitskonzept-Assistent · Sing Konzept + Beratung</title>
+<link rel="icon" type="image/png" href="favicon.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="theme-color" content="#EF7D00">
 <meta name="claude:search" content="Sicherheitskonzept Veranstaltung Fragenkatalog Funktionsträger Gefahrenabwehrplan Gefährdungen VStättVO">
 <style>
-:root{--bg:#f6f7f9;--panel:#fff;--text:#1b1f24;--muted:#5d6670;--line:#dde1e6;--acc:#b4321e;--acc2:#fbe9e6;--ok:#2f7a3d;--warn:#8a5a00;--input:#fff}
-:root[data-theme=dark]{--bg:#15181c;--panel:#1e2227;--text:#e8eaed;--muted:#a0a8b2;--line:#343a42;--acc:#ff7a62;--acc2:#3a2420;--ok:#6cc47e;--warn:#e0b050;--input:#171a1e}
-@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#15181c;--panel:#1e2227;--text:#e8eaed;--muted:#a0a8b2;--line:#343a42;--acc:#ff7a62;--acc2:#3a2420;--ok:#6cc47e;--warn:#e0b050;--input:#171a1e}}
+:root{--brand:#EF7D00;--bg:#f6f7f9;--panel:#fff;--text:#1b1f24;--muted:#5d6670;--line:#dde1e6;--acc:#b35400;--acc2:#fdeedd;--ok:#2f7a3d;--warn:#8a5a00;--input:#fff}
+:root[data-theme=dark]{--bg:#15181c;--panel:#1e2227;--text:#e8eaed;--muted:#a0a8b2;--line:#343a42;--acc:#ff9a3c;--acc2:#3a2a1c;--ok:#6cc47e;--warn:#e0b050;--input:#171a1e}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#15181c;--panel:#1e2227;--text:#e8eaed;--muted:#a0a8b2;--line:#343a42;--acc:#ff9a3c;--acc2:#3a2a1c;--ok:#6cc47e;--warn:#e0b050;--input:#171a1e}}
 *{box-sizing:border-box}
 html,body{margin:0;height:100%;background:var(--bg);color:var(--text);font:16px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
 button,select,input,textarea{font:inherit;color:inherit}
 button{min-height:44px;padding:0 14px;border:1px solid var(--line);border-radius:8px;background:var(--panel);cursor:pointer}
 button:hover{border-color:var(--acc)}
-button.pri{background:var(--acc);border-color:var(--acc);color:#fff}
+button.pri{background:var(--brand);border-color:var(--brand);color:#1b1f24;font-weight:600}
 button.danger{color:var(--acc)}
 button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--acc);outline-offset:1px}
-header{position:sticky;top:0;z-index:5;display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:8px 12px;background:var(--panel);border-bottom:1px solid var(--line)}
+header{position:sticky;top:0;z-index:5;display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:8px 12px;background:var(--panel);border-bottom:3px solid var(--brand)}
+header .logo{height:40px;width:auto;display:block;background:#fff;border-radius:4px;padding:2px 4px}
 header h1{font-size:17px;margin:0 8px 0 0;white-space:nowrap}
 header select{min-height:44px;max-width:280px;border:1px solid var(--line);border-radius:8px;background:var(--input);padding:0 8px}
 #status{font-size:14px;color:var(--muted);margin-left:auto}
@@ -61,6 +64,7 @@ pre{white-space:pre-wrap;background:var(--panel);border:1px solid var(--line);bo
 <body>
 <header>
 <button id="menuBtn" aria-label="Kapitel anzeigen">☰</button>
+<img class="logo" src="logo.png" alt="Sing Konzept + Beratung (KJH Beratung GmbH)">
 <h1>Sicherheitskonzept-Assistent</h1>
 <select id="sel" aria-label="Konzept wählen"></select>
 <button id="newBtn" class="pri">+ Neues Konzept</button>
@@ -361,7 +365,7 @@ function activeLinks(){ return D.LINKS.filter(l=>l.always || l.codes.some(c=>byC
 // Export
 function fname(ext){ return (titleOf(cur).replace(/[^\wäöüÄÖÜß -]+/g,'').trim().replace(/\s+/g,'_')||'Konzept')+'_Eingaben.'+ext; }
 function toMarkdown(){
-  const L=['# Eingaben Sicherheitskonzept: '+titleOf(cur),'','Export aus dem Sicherheitskonzept-Assistenten, '+new Date().toLocaleString('de-DE')+'. Nicht angehakte Punkte entfallen, die Nummerierung behält Lücken.',''];
+  const L=['![Sing Konzept + Beratung – KJH Beratung GmbH](https://marc1988-commits.github.io/sicherheitskonzept-app/logo_gross.png)','','# Eingaben Sicherheitskonzept: '+titleOf(cur),'','Erstellt von KJH Beratung GmbH · Sing Konzept + Beratung','','Export aus dem Sicherheitskonzept-Assistenten, '+new Date().toLocaleString('de-DE')+'. Nicht angehakte Punkte entfallen, die Nummerierung behält Lücken.',''];
   for(const c of chapters){
     L.push('## '+(c.c==='0'?'':c.c+' ')+c.x,'');
     for(const it of c.items){ if(!visible(it)) continue; const v=cur.a[it.c];
