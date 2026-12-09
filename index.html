@@ -534,7 +534,7 @@ async function exportPdf(btn,P){
     const an=D.ANL.map((x,i)=>[x,cur.n['A'+(i+1)]]).filter(([x,o])=>o&&o.on);
     let fsel=[]; if(P.f||P.a){ try{ await filesLoad(true); fsel=files.filter(f=>f.pdf!==false); }catch(_){ fsel=[]; } }
     const anlB=[]; if(P.a&&an.length) anlB.push({ol:an.map(([x,o])=>x+(o.txt&&o.txt.trim()?' ('+o.txt.trim()+')':''))});
-    if(P.f&&fsel.length) anlB.push({text:'Angefügte Pläne und Dateien (folgen nach dieser Seite):',bold:true,margin:[0,8,0,4]},{ul:fsel.map((f,i)=>'Anlage P'+(i+1)+': '+(f.label||f.name))});
+    if(P.f&&fsel.length) anlB.push({text:'Pläne und Dateien:',bold:true,margin:[0,8,0,4]},{stack:fsel.map((f,i)=>f.type==='link'?{columns:[{width:'*',stack:[{text:'Anlage P'+(i+1)+': '+(f.label||'Plan'),bold:true},{text:f.url,link:f.url,color:'#1a5fb4',fontSize:8},{text:'Abruf über den Link oder QR-Code',fontSize:7.5,color:'#666'}]},{width:70,qr:f.url,fit:70}],margin:[0,0,0,8],unbreakable:true}:{text:'Anlage P'+(i+1)+': '+(f.label||f.name)+' (angefügt)',margin:[0,0,0,4]})});
     if(anlB.length) C.push({text:'Anlagen',style:'h1',tocItem:true,margin:[0,24,0,8],pageBreak:P.k||P.g||P.p?undefined:'before'},...anlB);
     else if(P.f&&!P.k&&!P.g&&!P.p) C.push({text:'Anlagen',style:'h1',pageBreak:'before'},{text:'Keine Dateien zum Anfügen ausgewählt.'});
     const fH=121.6; let dd;
@@ -558,7 +558,7 @@ async function exportPdf(btn,P){
     }
     const fn=(title.replace(/[^\wäöüÄÖÜß -]+/g,'').trim().replace(/\s+/g,'_')||'Konzept')+'_'+partName.replace(/[ ,]+/g,'_')+'.pdf';
     const doc=pdfMake.createPdf(dd);
-    if(P.f&&fsel.length){ if(btn) btn.textContent='Pläne werden angefügt …';
+    if(P.f&&fsel.some(f=>f.type!=='link')){ if(btn) btn.textContent='Pläne werden angefügt …';
       let bytes=await new Promise(ok=>doc.getBuffer(ok));
       bytes=await appendFiles(bytes,title,partName,standKurz,t=>{ if(btn) btn.textContent=t; });
       if(window.__pdfTest){ let s=''; for(let i=0;i<bytes.length;i+=0x8000) s+=String.fromCharCode.apply(null,bytes.subarray(i,i+0x8000)); window.__pdfOut=btoa(s); return; }
@@ -780,7 +780,12 @@ function renderFiles(m){
   fi.addEventListener('change',async()=>{ const L=[...fi.files]; fi.value=''; if(!L.length) return; up.disabled=true;
     try{ await fileUpload(L,t=>{ st.textContent=t; }); }catch(e){ alert('Hochladen fehlgeschlagen: '+e.message+(String(e.message).includes('403')?' (Freigabe in den Datenbank-Regeln fehlt noch.)':'')); }
     up.disabled=false; st.textContent=''; draw(); });
-  box.append(el('div',{cls:'row'},[up,st]),fi,list);
+  const lk=el('button',{text:'+ Link (z. B. Cloudplan)',disabled:readOnly,onclick:async()=>{ const url=(prompt('Freigabe-Link zum Plan (z. B. aus Cloudplan):')||'').trim(); if(!url) return;
+    if(!/^https:\/\/\S+$/i.test(url)){ alert('Bitte einen vollständigen Link mit https:// eingeben.'); return; }
+    const label=(prompt('Bezeichnung (z. B. Lageplan):','Plan')||'Plan').trim(); const fid='f'+rid(16); const order=files.length?Math.max(...files.map(x=>x.order||0))+1:1;
+    const meta={name:url,type:'link',url,size:0,n:0,label,pdf:true,order,at:Date.now(),by:myName()||''};
+    try{ await api('PATCH','konzepte/'+curId+'/dateien/'+fid,{fields:encFields(meta)}); files.push(Object.assign({id:fid},meta)); }catch(e){ alert('Speichern fehlgeschlagen: '+e.message+(String(e.message).includes('403')?' (Freigabe in den Datenbank-Regeln fehlt noch.)':'')); } draw(); }});
+  box.append(el('div',{cls:'row'},[up,lk,st]),fi,list);
   const draw=()=>{ list.replaceChildren();
     if(!files.length){ list.append(el('p',{cls:'muted',text:'Noch keine Dateien angehängt.'})); return; }
     files.forEach((f,i)=>{ const lb=el('input',{type:'text','aria-label':'Bezeichnung'}); lb.value=f.label||''; lb.disabled=readOnly;
@@ -788,9 +793,9 @@ function renderFiles(m){
       const cb=el('input',{type:'checkbox'}); cb.checked=f.pdf!==false; cb.disabled=readOnly; cb.addEventListener('change',()=>fileMeta(f,{pdf:cb.checked}).catch(()=>{}));
       const mv=async d=>{ const j=i+d; const a=files[i], b=files[j]; files[i]=b; files[j]=a; files.forEach((x,k)=>x.order=k+1); draw(); await Promise.all([fileMeta(a,{order:a.order}),fileMeta(b,{order:b.order})]).catch(()=>{}); };
       list.append(el('div',{cls:'fileRow'},[
-        el('span',{cls:'code',text:'Anlage P'+(i+1)}), el('div',{cls:'fileMain'},[lb, el('span',{cls:'hint',text:f.name+' · '+(f.size/1048576).toFixed(1)+' MB'+(f.type==='application/pdf'?' · PDF':' · Bild')})]),
-        el('label',{cls:'cb'},[cb,'im PDF']),
-        el('button',{text:'Öffnen',onclick:()=>fileOpen(f)}),
+        el('span',{cls:'code',text:'Anlage P'+(i+1)}), el('div',{cls:'fileMain'},[lb, el('span',{cls:'hint',text:f.type==='link'?'Link: '+f.url:f.name+' · '+(f.size/1048576).toFixed(1)+' MB'+(f.type==='application/pdf'?' · PDF':' · Bild')})]),
+        el('label',{cls:'cb'},[cb,f.type==='link'?'im PDF (Link + QR)':'im PDF']),
+        el('button',{text:'Öffnen',onclick:()=>f.type==='link'?window.open(f.url,'_blank','noopener'):fileOpen(f)}),
         el('button',{text:'↑','aria-label':'nach oben',disabled:readOnly||i===0,onclick:()=>mv(-1)}),
         el('button',{text:'✕','aria-label':'Datei löschen',disabled:readOnly,onclick:async()=>{ if(!confirm('„'+f.name+'“ endgültig löschen?')) return; try{ await fileDelete(f); }catch(e){ alert('Löschen fehlgeschlagen: '+e.message); } draw(); }})])); });
   };
@@ -799,12 +804,12 @@ function renderFiles(m){
 }
 // PDF: Dateien hinten anfügen
 async function appendFiles(pdfBytes,title,partName,stand,onstep){
-  await filesLoad(true); const sel=files.filter(f=>f.pdf!==false); if(!sel.length) return pdfBytes;
+  await filesLoad(true); const all=files.filter(f=>f.pdf!==false); const sel=all.filter(f=>f.type!=='link'); if(!sel.length) return pdfBytes;
   await loadScript('lib/pdf-lib.min.js'); const {PDFDocument,StandardFonts,rgb}=PDFLib;
   const doc=await PDFDocument.load(pdfBytes); const font=await doc.embedFont(StandardFonts.Helvetica), bold=await doc.embedFont(StandardFonts.HelveticaBold);
   const safe=s=>String(s||'').replace(/[^\x20-\x7E -ÿ€–—„“”‚‘’·•]/g,'?');
   for(let i=0;i<sel.length;i++){ const f=sel[i]; onstep&&onstep('Anlage '+(i+1)+' von '+sel.length+' …');
-    const bytes=await fileBytes(f); const cap='Anlage P'+(i+1)+': '+(f.label||f.name);
+    const bytes=await fileBytes(f); const cap='Anlage P'+(all.indexOf(f)+1)+': '+(f.label||f.name);
     if(f.type==='application/pdf'){ let src; try{ src=await PDFDocument.load(bytes,{ignoreEncryption:true}); }catch(e){ alert('„'+f.name+'“ konnte nicht eingebunden werden (geschützt oder beschädigt).'); continue; }
       const pages=await doc.copyPages(src,src.getPageIndices());
       pages.forEach((p,k)=>{ doc.addPage(p); if(k===0){ const {width}=p.getSize(); p.drawRectangle({x:0,y:p.getHeight()-18,width,height:18,color:rgb(1,1,1),opacity:0.85}); p.drawText(safe(cap),{x:12,y:p.getHeight()-13,size:8,font:bold,color:rgb(0.24,0.24,0.23)}); } }); }
