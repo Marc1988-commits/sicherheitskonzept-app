@@ -1,0 +1,20 @@
+{
+ "name": "Sicherheitskonzepte von Sing Konzept + Beratung",
+ "short_name": "Sicherheitskonzepte",
+ "start_url": "./",
+ "display": "standalone",
+ "background_color": "#ffffff",
+ "theme_color": "#EF7D00",
+ "icons": [
+  {
+   "src": "apple-touch-icon.png",
+   "sizes": "180x180",
+   "type": "image/png"
+  },
+  {
+   "src": "favicon.png",
+   "sizes": "64x64",
+   "type": "image/png"
+  }
+ ]
+}
