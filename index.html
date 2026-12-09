@@ -1,0 +1,480 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Sicherheitskonzept-Assistent</title>
+<meta name="robots" content="noindex,nofollow">
+<meta name="claude:search" content="Sicherheitskonzept Veranstaltung Fragenkatalog Funktionsträger Gefahrenabwehrplan Gefährdungen VStättVO">
+<style>
+:root{--bg:#f6f7f9;--panel:#fff;--text:#1b1f24;--muted:#5d6670;--line:#dde1e6;--acc:#b4321e;--acc2:#fbe9e6;--ok:#2f7a3d;--warn:#8a5a00;--input:#fff}
+:root[data-theme=dark]{--bg:#15181c;--panel:#1e2227;--text:#e8eaed;--muted:#a0a8b2;--line:#343a42;--acc:#ff7a62;--acc2:#3a2420;--ok:#6cc47e;--warn:#e0b050;--input:#171a1e}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#15181c;--panel:#1e2227;--text:#e8eaed;--muted:#a0a8b2;--line:#343a42;--acc:#ff7a62;--acc2:#3a2420;--ok:#6cc47e;--warn:#e0b050;--input:#171a1e}}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--text);font:16px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+button,select,input,textarea{font:inherit;color:inherit}
+button{min-height:44px;padding:0 14px;border:1px solid var(--line);border-radius:8px;background:var(--panel);cursor:pointer}
+button:hover{border-color:var(--acc)}
+button.pri{background:var(--acc);border-color:var(--acc);color:#fff}
+button.danger{color:var(--acc)}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--acc);outline-offset:1px}
+header{position:sticky;top:0;z-index:5;display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:8px 12px;background:var(--panel);border-bottom:1px solid var(--line)}
+header h1{font-size:17px;margin:0 8px 0 0;white-space:nowrap}
+header select{min-height:44px;max-width:280px;border:1px solid var(--line);border-radius:8px;background:var(--input);padding:0 8px}
+#status{font-size:14px;color:var(--muted);margin-left:auto}
+#menuBtn{display:none}
+.wrap{display:flex;min-height:calc(100% - 61px)}
+nav{width:290px;flex:none;border-right:1px solid var(--line);background:var(--panel);padding:8px;overflow:auto;position:sticky;top:61px;height:calc(100vh - 61px)}
+nav button{display:flex;width:100%;justify-content:space-between;align-items:center;text-align:left;border:0;border-radius:6px;margin:1px 0;gap:8px}
+nav button.on{background:var(--acc2);color:var(--acc);font-weight:600}
+nav .sep{border-top:1px solid var(--line);margin:8px 0}
+nav small{color:var(--muted);font-weight:400;white-space:nowrap}
+main{flex:1;min-width:0;padding:16px 20px 80px;max-width:980px}
+main h2{margin:4px 0 14px;font-size:22px}
+main h3{margin:22px 0 8px;font-size:17px;border-bottom:1px solid var(--line);padding-bottom:4px}
+.q{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:10px 12px;margin:6px 0}
+.q[data-d="1"]{margin-left:22px}.q[data-d="2"]{margin-left:44px}.q[data-d="3"]{margin-left:66px}.q[data-d="4"]{margin-left:88px}
+.code{color:var(--muted);font-variant-numeric:tabular-nums;font-size:14px;margin-right:6px}
+.cb{display:flex;gap:10px;align-items:center;min-height:44px;cursor:pointer}
+.cb input{width:24px;height:24px;flex:none;accent-color:var(--acc)}
+.lbl{display:block;font-weight:600;margin-bottom:4px}
+.hint{display:block;color:var(--muted);font-size:14px;margin:2px 0 6px}
+textarea,input[type=text],input[type=number],.q select{min-height:44px;width:100%;font-size:16px;border:1px solid var(--line);border-radius:6px;background:var(--input);padding:8px 10px}
+textarea{min-height:64px;resize:vertical}
+input[type=number]{max-width:200px}
+.std{border-left:4px solid var(--ok)}
+.note{background:var(--acc2);border-color:transparent}
+.tbl{overflow-x:auto}
+table{border-collapse:collapse;width:100%}
+th,td{border:1px solid var(--line);padding:4px;vertical-align:top;text-align:left;font-size:15px}
+th{background:var(--bg)}
+td input{border:0;background:transparent;padding:8px 6px}
+.banner{padding:10px 12px;border-radius:8px;background:var(--acc2);margin-bottom:12px}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.haz{border-left:4px solid var(--acc)}.haz.off{opacity:.55;border-left-color:var(--line)}
+.muted{color:var(--muted)}
+pre{white-space:pre-wrap;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:12px;font-size:13px;max-height:420px;overflow:auto}
+.pnav{display:flex;justify-content:space-between;margin-top:20px}
+@media (max-width:900px){#menuBtn{display:inline-block}nav{position:fixed;left:0;top:61px;z-index:4;transform:translateX(-100%);transition:transform .2s;box-shadow:0 8px 30px rgba(0,0,0,.25)}nav.open{transform:none}main{padding:12px}.q[data-d]{margin-left:0}.q[data-d="1"],.q[data-d="2"],.q[data-d="3"],.q[data-d="4"]{border-left:3px solid var(--line)}}
+</style>
+</head>
+<body>
+<header>
+<button id="menuBtn" aria-label="Kapitel anzeigen">☰</button>
+<h1>Sicherheitskonzept-Assistent</h1>
+<select id="sel" aria-label="Konzept wählen"></select>
+<button id="newBtn" class="pri">+ Neues Konzept</button>
+<button id="delBtn" class="danger">Löschen</button>
+<span id="status" aria-live="polite">Lädt …</span>
+<span id="who" class="muted"></span>
+<input id="nameIn" placeholder="Dein Name" aria-label="Dein Name" style="width:9em">
+<button id="shareBtn">Link teilen</button>
+</header>
+<div id="roBanner" class="banner" hidden>Du hast nur Lesezugriff. Änderungen werden nicht gespeichert. Für Bearbeitung muss die Eigentümerin oder der Eigentümer dich als Mitwirkende*r oder Bearbeiter*in einladen.</div>
+<div id="syncBanner" class="banner" hidden></div>
+<div id="sharePanel" class="banner" hidden></div>
+<div class="wrap">
+<nav id="nav" aria-label="Kapitel"></nav>
+<main id="main"></main>
+</div>
+<script id="katalog" type="application/json">{"SRC": [{"titel": "Milsten u. a. 2017: Mosh-Pit-Verletzungen, Prehosp Disaster Med", "url": "https://pubmed.ncbi.nlm.nih.gov/28671060/"}, {"titel": "van Dijken u. a. 2025: Genre als Prädiktor für Patientenaufkommen (518 Festivals)", "url": "https://pubmed.ncbi.nlm.nih.gov/40145780/"}, {"titel": "Zusammenfassung der Studie (JournalFeed)", "url": "https://journalfeed.org/article-a-day/2025/sick-beats-literally-medical-utilization-rate-by-music-genre-at-mass-gatherings/"}, {"titel": "Astroworld Festival crowd crush 2021", "url": "https://en.wikipedia.org/wiki/Astroworld_Festival_crowd_crush"}, {"titel": "hiphop.de: 35 Behandlungen bei Bonez-MC-Konzert (Kreislauf, Alkohol, Mischkonsum)", "url": "https://hiphop.de/magazin/news/grosseinsatz-35-menschen-muessen-bei-bonez-mc-konzert-behandelt-werden-415944"}, {"titel": "Merkur: Rave the Planet, 400 Patient*innen", "url": "https://www.merkur.de/welt/bei-rave-the-planet-zehntausende-feiern-ausgelassen-sanitaeter-versorgen-schwerverletzte-93832212.html"}, {"titel": "SZBZ: Mallorca-Party, Hitze und Alkohol", "url": "https://www.szbz.de/nachrichten/artikel/hitze-alkohol-und-nur-16-notfall-helfer-die-mallorca-party-wird-zum-stress-test"}, {"titel": "Pitchfork: Fans campen monatelang vor Eras-Tour", "url": "https://pitchfork.com/thepitch/meet-the-argentine-taylor-swift-fans-who-have-been-camping-out-for-the-eras-tour-since-june/"}], "K": [{"t": "H1", "c": "0", "x": "Stammdaten"}, {"t": "txt", "c": "0.1", "x": "Titel der Veranstaltung / des Objekts"}, {"t": "txt", "c": "0.2", "x": "Stand (Datum) und Version des Konzepts"}, {"t": "txt", "c": "0.3", "x": "Ersteller*in des Konzepts"}, {"t": "tbl", "c": "0.4", "x": "Örtlichkeiten", "cols": ["Örtlichkeit", "Adresse", "Information", "Betreiber"], "rows": [["", "", "", ""], ["", "", "", ""], ["", "", "", ""]]}, {"t": "tbl", "c": "0.5", "x": "Produktionszeiten", "cols": ["Phase", "Von (Datum, Uhrzeit)", "Bis (Datum, Uhrzeit)", "Örtlichkeit"], "rows": [["Veranstaltungsaufbau", "", "", ""], ["Veranstaltungstag", "", "", ""], ["Zeitraum mit besonders hohen Personendichten", "", "", ""], ["Veranstaltungsabbau", "", "", ""]]}, {"t": "H1", "c": "1", "x": "Vorbemerkungen"}, {"t": "std", "c": "1.1", "x": "Anwendungsbereich", "h": "Standardtext: Betriebszustände Veranstaltungsbetrieb / veranstaltungsfreie Zeit, Normal- und Notfallorganisation."}, {"t": "txt", "c": "1.2", "x": "Rechtliche Rahmenbedingungen", "h": "Baurechtliche Situation (genehmigte Versammlungsstätte? MVStättVO / Landes-VStättVO), brandschutztechnische Situation (Hydranten, Brandschutzeinrichtungen), Denkmalschutz ja/nein."}, {"t": "std", "c": "1.3", "x": "Schutzziele", "h": "Standardtext: 8 Schutzziele (Leib und Leben, störungsfreier Betrieb, Brandschutz, Infrastruktur, gefährdete Personen, Kriminalität, Früherkennung, Schadensbegrenzung)."}, {"t": "H1", "c": "2", "x": "Veranstaltungsbeschreibung"}, {"t": "txt", "c": "2.1.1", "x": "Veranstaltungsbeschreibung", "h": "Was, wann, wo, wie viele Gäste, Line-up / Programm-Highlights, Ticketpreise / Ticketkategorien, Besonderheiten (VIP, Sponsoren, Food Trucks)."}, {"t": "H2", "c": "2.1.2", "x": "Veranstaltungsart"}, {"t": "cb", "c": "2.1.2.1", "x": "Musik"}, {"t": "cb", "c": "2.1.2.1.1", "x": "Rock / Alternative / Indie", "p": "2.1.2.1"}, {"t": "cb", "c": "2.1.2.1.2", "x": "Klassik / Oper / Orchester", "p": "2.1.2.1"}, {"t": "cb", "c": "2.1.2.1.3", "x": "Pop / Mainstream", "p": "2.1.2.1"}, {"t": "cb", "c": "2.1.2.1.4", "x": "Tanzveranstaltung / Clubformat", "p": "2.1.2.1"}, {"t": "cb", "c": "2.1.2.1.5", "x": "Hip-Hop / Rap / Deutschrap / Trap", "h": "Publikum und Gefährdungen: siehe Musikrichtungen.md", "p": "2.1.2.1"}, {"t": "cb", "c": "2.1.2.1.6", "x": "Elektronische Musik: Techno / House / Trance", "h": "Publikum und Gefährdungen: siehe Musikrichtungen.md", "p": "2.1.2.1"}, {"t": "cb", "c": "2.1.2.1.7", "x": "Elektronische Musik: EDM / Bass / Hardstyle / Hardcore", "h": "Publikum und Gefährdungen: siehe Musikrichtungen.md", "p": "2.1.2.1"}, {"t": "cb", "c": "2.1.2.1.8", "x": "Metal / Hardcore / Punk", "h": "Publikum und Gefährdungen: siehe Musikrichtungen.md", "p": "2.1.2.1"}, {"t": "cb", "c": "2.1.2.1.9", "x": "Schlager / Party-Schlager / Mallorca-Party", "h": "Publikum und Gefährdungen: siehe Musikrichtungen.md", "p": "2.1.2.1"}, {"t": "cb", "c": "2.1.2.1.10", "x": "Volksmusik / Blasmusik / Festzelt", "h": "Publikum und Gefährdungen: siehe Musikrichtungen.md", "p": "2.1.2.1"}, {"t": "cb", "c": "2.1.2.1.11", "x": "Teen-Pop / K-Pop / Boy- und Girlgroups", "h": "Publikum und Gefährdungen: siehe Musikrichtungen.md", "p": "2.1.2.1"}, {"t": "cb", "c": "2.1.2.1.12", "x": "Jazz / Blues / Singer-Songwriter / Akustik", "h": "Publikum und Gefährdungen: siehe Musikrichtungen.md", "p": "2.1.2.1"}, {"t": "cb", "c": "2.1.2.1.13", "x": "Reggae / Dancehall / Afrobeats / Latin", "h": "Publikum und Gefährdungen: siehe Musikrichtungen.md", "p": "2.1.2.1"}, {"t": "cb", "c": "2.1.2.1.14", "x": "Kinder- und Familienkonzert", "h": "Publikum und Gefährdungen: siehe Musikrichtungen.md", "p": "2.1.2.1"}, {"t": "cb", "c": "2.1.2.2", "x": "Sport"}, {"t": "cb", "c": "2.1.2.3", "x": "Fest"}, {"t": "cb", "c": "2.1.2.3.1", "x": "Straßenfest", "p": "2.1.2.3"}, {"t": "cb", "c": "2.1.2.3.2", "x": "Volksfest", "p": "2.1.2.3"}, {"t": "cb", "c": "2.1.2.3.3", "x": "Schützenfest", "p": "2.1.2.3"}, {"t": "cb", "c": "2.1.2.3.4", "x": "Kirmes", "p": "2.1.2.3"}, {"t": "cb", "c": "2.1.2.3.5", "x": "Weihnachtsmarkt", "p": "2.1.2.3"}, {"t": "cb", "c": "2.1.2.4", "x": "Darstellende Kunst"}, {"t": "cb", "c": "2.1.2.5", "x": "Umzug"}, {"t": "cb", "c": "2.1.2.6", "x": "Sonstige"}, {"t": "txt", "c": "2.1.2.6.1", "x": "Weitere Sonderformate (z. B. Spatenstich, Firmenjubiläum, Präsentation)", "p": "2.1.2.6"}, {"t": "H2", "c": "2.1.3", "x": "Veranstaltungsumfeld"}, {"t": "cb", "c": "2.1.3.1", "x": "Die Veranstaltung ist Gesamtveranstaltung"}, {"t": "cb", "c": "2.1.3.2", "x": "Die Veranstaltung ist Teil einer Gesamtveranstaltung"}, {"t": "cb", "c": "2.1.3.3", "x": "Veranstaltung findet im Inland statt"}, {"t": "cb", "c": "2.1.3.4", "x": "Veranstaltung findet im Ausland statt"}, {"t": "cb", "c": "2.1.3.5", "x": "Produktion findet im Freien statt"}, {"t": "cb", "c": "2.1.3.5.1", "x": "Open-Air-Veranstaltung", "p": "2.1.3.5"}, {"t": "cb", "c": "2.1.3.5.2", "x": "Veranstaltung im öffentlichen Raum", "p": "2.1.3.5"}, {"t": "cb", "c": "2.1.3.6", "x": "Produktion findet innerhalb eines Gebäudes statt"}, {"t": "cb", "c": "2.1.3.7", "x": "Produktion findet an einem unbekannten Produktionsort statt"}, {"t": "cb", "c": "2.1.3.8", "x": "Produktion findet an einem Ort mit erhöhtem Gefahrenpotenzial statt (Demo, Fußballspiel etc.)"}, {"t": "cb", "c": "2.1.3.9", "x": "Produktion findet auf oder am Wasser statt"}, {"t": "cb", "c": "2.1.3.10", "x": "Produktion findet in lautem Umfeld statt (Konzert etc.)"}, {"t": "cb", "c": "2.1.3.11.1", "x": "Location ist eine nach VStättVO genehmigte/umgenutzte Versammlungsstätte bzw. VStättVO wird freiwillig beachtet"}, {"t": "txt", "c": "2.1.3.11.1.x", "x": "Bundesland (maßgebliche VStättVO)", "h": "Eines der 16 Bundesländer, z. B. Hamburg, Bremen, Schleswig-Holstein.", "p": "2.1.3.11.1"}, {"t": "cb", "c": "2.2", "x": "Diese Veranstaltung/Veranstaltungsart wurde bereits durchgeführt, es sind Erfahrungswerte vorhanden"}, {"t": "txt", "c": "2.2.1", "x": "Beschreibung der Erfahrungswerte", "h": "Vorjahre, Besucherzahlen, besondere Vorkommnisse.", "p": "2.2"}, {"t": "H1", "c": "3", "x": "Besucher*innenbeschreibung"}, {"t": "txt", "c": "3.1", "x": "Erwartete Besucherzahl – Einleitung", "h": "z. B. „Das Konzept beschreibt Maßnahmen zur sicheren Durchführung … mit bis zu [X] PAX. Es erfolgt ein individueller Abstimmungsprozess mit den zuständigen Genehmigungsbehörden.“"}, {"t": "num", "c": "3.1.1", "x": "Insgesamt erwartete Besucherzahl"}, {"t": "num", "c": "3.1.2", "x": "Maximal gleichzeitig erwartete Besucherzahl"}, {"t": "cb", "c": "3.1.3", "x": "Hohe Personendichten erwartet"}, {"t": "txt", "c": "3.1.3.1", "x": "Wann / an welchen Stellen auf dem Gelände?", "h": "Zeitraum und Örtlichkeit (siehe Produktionszeiten).", "p": "3.1.3"}, {"t": "txt", "c": "3.2.1", "x": "Beschreibung der Besucherstruktur", "h": "Durchschnittsalter, Altersvarianz, soziales Milieu, Grad des Involvements, soziale Bindungen, besondere Gruppen, Anfahrtsweg; Publikumsprofil (friedlich / normal / schwierig), Fazit."}, {"t": "cb", "c": "3.2.2", "x": "Es werden Besucher*innen unter 18 Jahren erwartet"}, {"t": "cb", "c": "3.2.2.1", "x": "… unter 16 Jahren", "p": "3.2.2"}, {"t": "cb", "c": "3.2.2.1.1", "x": "… unter 12 Jahren", "p": "3.2.2.1"}, {"t": "cb", "c": "3.2.2.1.1.1", "x": "… Kinder unter 6 Jahren", "p": "3.2.2.1.1"}, {"t": "cb", "c": "3.2.2.1.1.1.1", "x": "In der Außenkommunikation wird darauf hingewiesen, dass Kinder nur in Begleitung/Aufsicht eines Erziehungsberechtigten teilnehmen dürfen", "p": "3.2.2.1.1.1"}, {"t": "cb", "c": "3.2.2.1.1.1.3", "x": "Es ist gewährleistet, dass Kinder im Sicht- und Zugriffsbereich einer aufsichtsberechtigten Person sind", "p": "3.2.2.1.1.1"}, {"t": "cb", "c": "3.2.2.1.1.1.2", "x": "Die Veranstaltung wird gezielt als „Kinderveranstaltung“ beworben", "p": "3.2.2.1.1.1"}, {"t": "cb", "c": "3.2.3", "x": "Es werden Personen erwartet, die des besonderen Schutzes bedürfen"}, {"t": "txt", "c": "3.2.3.1", "x": "Welche Personen? (z. B. Politiker*innen, VIPs)", "p": "3.2.3"}, {"t": "txt", "c": "3.2.3.2", "x": "Welche besonderen Maßnahmen werden gefordert? (z. B. Lockdown, Absuche mit Spürhunden)", "p": "3.2.3"}, {"t": "cb", "c": "3.2.4", "x": "Es erfolgt eine Einweisung des Publikums"}, {"t": "txt", "c": "3.2.4.1", "x": "Wie und durch wen?", "p": "3.2.4"}, {"t": "txt", "c": "3.2.5", "x": "Einschätzung publikumsbedingter Risiken", "h": "Wird in der Risikobewertung (Kapitel 10, PAX-Gefährdungen) konkretisiert."}, {"t": "H2", "c": "3.2.6", "x": "Erwartetes Publikumsverhalten (abhängig von Musikrichtung und Acts)"}, {"t": "cb", "c": "3.2.6.1", "x": "Moshpits / Circle Pits / Wall of Death zu erwarten"}, {"t": "cb", "c": "3.2.6.2", "x": "Crowdsurfing zu erwarten"}, {"t": "cb", "c": "3.2.6.3", "x": "Starker Alkoholkonsum zu erwarten"}, {"t": "cb", "c": "3.2.6.4", "x": "Konsum illegaler Substanzen zu erwarten"}, {"t": "cb", "c": "3.2.6.5", "x": "Pyrotechnik durch das Publikum zu erwarten"}, {"t": "cb", "c": "3.2.6.6", "x": "Lange Wartezeiten / Camping vor dem Einlass, Rennen beim Öffnen"}, {"t": "cb", "c": "3.2.6.7", "x": "Acts rufen erfahrungsgemäß zu Aktionen auf (Bühnensturm, Zaun, Pit)"}, {"t": "cb", "c": "3.2.6.8", "x": "Rivalisierende Fangruppen / Konflikte zwischen Szenen"}, {"t": "txt", "c": "3.2.6.9", "x": "Bekannte Fanszenen, Acts mit Pit-/Pyro-Historie, Erfahrungen aus Vorjahren", "h": "Quellen: Vorjahresberichte Sanitätsdienst/Ordnungsdienst, Tourberichte anderer Veranstalter, Presse."}, {"t": "H2", "c": "3.3", "x": "Erwartete An- und Abreise"}, {"t": "cb", "c": "3.3.1", "x": "Mit besonders hohem Pkw-Verkehrsaufkommen ist zu rechnen"}, {"t": "cb", "c": "3.3.2", "x": "Bus-/Taxihaltepunkt im Bereich des Zugangs ist vorgesehen"}, {"t": "cb", "c": "3.3.3", "x": "Einsatz von Busshuttles zum/vom Gelände ist vorgesehen"}, {"t": "cb", "c": "3.3.4", "x": "Parkplätze vorhanden"}, {"t": "num", "c": "3.3.4.2", "x": "Verfügbare Gesamtparkplatzkapazität für Besucher", "p": "3.3.4"}, {"t": "num", "c": "3.3.4.3", "x": "Verfügbare Gesamtparkplatzkapazität für Menschen mit Behinderung", "p": "3.3.4"}, {"t": "txt", "c": "3.3.5.1", "x": "Hinweise und Bemerkungen zu Anreise / Verkehr", "h": "ÖPNV-Empfehlung, Wegeführung, Parken in der Nähe."}, {"t": "H1", "c": "4", "x": "Abläufe und Prozesse"}, {"t": "txt", "c": "4.1.1", "x": "Bauzeitenplan", "h": "Tag für Tag: Übergabe/Flächenabnahme, Zäune, Bühne, Technik, Gastro, Toiletten, Einlassschleusen, behördliche Abnahme, Abbau, Rückgabe."}, {"t": "txt", "c": "4.1.2.1", "x": "Programmablauf", "h": "Uhrzeiten / Acts / Umbaupausen; bei mehreren Tagen je Tag."}, {"t": "txt", "c": "4.1.2.2.1", "x": "Beschreibung des Programminhalts", "h": "Einlassbeginn, Dauer, Extras, Verpflegung, Awareness-Konzept."}, {"t": "cb", "c": "4.1.2.2.2", "x": "Themen und Inhalte sind politisch, religiös, kritisch oder provozierend"}, {"t": "cb", "c": "4.1.2.2.2.2", "x": "Es gibt bereits angemeldete Störungen oder Demonstrationen", "p": "4.1.2.2.2"}, {"t": "txt", "c": "4.1.2.2.2.2.1", "x": "Beschreibung", "p": "4.1.2.2.2.2"}, {"t": "cb", "c": "4.1.2.2.3", "x": "Mitwirken von Gästen"}, {"t": "cb", "c": "4.1.2.2.4", "x": "Mitwirken von Kindern oder Jugendlichen"}, {"t": "cb", "c": "4.1.2.2.4.1", "x": "Mitwirkende fallen unter den Kinder- und Jugendschutz (JuSchG / JArbSchG)", "p": "4.1.2.2.4"}, {"t": "cb", "c": "4.1.2.2.5", "x": "Mitwirkende oder Gäste sind mobilitätseingeschränkt"}, {"t": "cb", "c": "4.1.2.2.6", "x": "Mitwirkende oder Gäste sind VIP / schutzbedürftig"}, {"t": "cb", "c": "4.1.2.2.7", "x": "Mitwirken von Tieren"}, {"t": "txt", "c": "4.1.2.2.7.1", "x": "Tiere, die in die Produktion involviert sind", "p": "4.1.2.2.7"}, {"t": "H2", "c": "4.1.3", "x": "Freigabe- / Einlass- / Auslassprozess"}, {"t": "cb", "c": "4.1.3.1", "x": "Freier Eintritt"}, {"t": "cb", "c": "4.1.3.2", "x": "Gästeliste"}, {"t": "cb", "c": "4.1.3.3", "x": "Kaufkarten"}, {"t": "cb", "c": "4.1.3.4", "x": "Sonderakkreditierung von Mitarbeiter*innen, Presse und Dienstleister*innen ist vorgesehen"}, {"t": "cb", "c": "4.1.3.5", "x": "Zugangskontrollen zum Veranstaltungsort"}, {"t": "cb", "c": "4.1.3.5.1", "x": "Personen-/Taschenkontrollen sind vorgesehen", "p": "4.1.3.5"}, {"t": "txt", "c": "4.1.3.5.1.1", "x": "Art und Umfang der Kontrollen / Liste verbotener Gegenstände", "h": "z. B. große Taschen > A4, Profikameras, Glas, Waffen, Pyrotechnik, Laserpointer, Regenschirme, Tiere.", "p": "4.1.3.5.1"}, {"t": "cb", "c": "4.1.3.6", "x": "Bauliche Anlagen zur Besuchersteuerung / Crowdmanagement"}, {"t": "txt", "c": "4.1.3.6.1", "x": "Bauliche Ausgestaltung des Eingangsbereichs", "h": "Anzahl Einlassschleusen, Absperrband, Wartebereiche.", "p": "4.1.3.6"}, {"t": "txt", "c": "4.1.3.6.2", "x": "Kapazität der Einlassschleusen", "h": "Personal je Schleuse, Besucher pro Stunde und Schleuse.", "p": "4.1.3.6"}, {"t": "txt", "c": "4.1.3.7", "x": "Prozess zum Einlass", "h": "Wartebereiche, Freigabe durch Veranstalter, Einlasszeit."}, {"t": "std", "c": "4.1.3.8", "x": "Prozess zum Ende der Veranstaltung", "h": "Standardtext: definiertes Ende, Personal bleibt bis zur geordneten Entleerung. Ergänzen: Wegeführung beim Auslass."}, {"t": "H1", "c": "5", "x": "Verantwortungsstruktur und wichtige Funktionsträger*innen"}, {"t": "txt", "c": "5.1", "x": "Betreiber", "h": "Name des Betreibers der Fläche/Location (Kontakte in Funktionsträger-Tabelle)."}, {"t": "std", "c": "5.2.1", "x": "Rolle und Funktion des Veranstalters", "h": "Standardtext: Übertragung von Betreiberpflichten (§ 32 Abs. 5 BetrVO bzw. § 38 VStättVO), Veranstaltungsleiter*in mit Abbruchkompetenz."}, {"t": "std", "c": "5.3.1", "x": "Koordinierungskreis", "h": "Standardtext: Zusammensetzung nach Betriebszustand I / II / III."}, {"t": "txt", "c": "5.4", "x": "Ordnungsdienst und Sanitätswachdienst", "h": "Beauftragte Dienstleister (Firmen)."}, {"t": "txt", "c": "5.5", "x": "Beteiligte Stellen/Ämter", "h": "z. B. Bauamt, Ordnungsamt, Straßenverkehrsamt, Grünflächenamt."}, {"t": "txt", "c": "5.5.1", "x": "Denkmalschutzbehörde (falls betroffen)"}, {"t": "cb", "c": "5.6", "x": "BOS (Behörden und Organisationen mit Sicherheitsaufgaben) beteiligt"}, {"t": "txt", "c": "5.6.1", "x": "Brandsicherheitswache der Feuerwehr vor Ort (F34)", "h": "Anzahl, Standort.", "p": "5.6"}, {"t": "cb", "c": "5.7", "x": "Öffentlicher Personennahverkehr (ÖPNV) ist als Beteiligter eingebunden"}, {"t": "cb", "c": "5.8", "x": "Weitere Personen/Funktionsträger"}, {"t": "H1", "c": "6", "x": "Veranstaltungsflächen und Produktionsbereiche"}, {"t": "txt", "c": "6.1", "x": "Beschreibung des Veranstaltungsgeländes", "h": "Lage, Charakter, Untergrund/Beschaffenheit, sonstige Nutzung."}, {"t": "txt", "c": "6.1.1.2", "x": "Bereiche des Geländes (Sicherheits-, Gefahren-, Produktionsflächen)", "h": "Bühne (Maße), Backstage, FOH, PA-Tower, FOS-Flächen, VIP, WC-Flächen, Sponsoren, Sanitätsbereich, Verpflegung."}, {"t": "txt", "c": "6.2", "x": "Auflagen, Genehmigungen oder besondere Vertragsbedingungen", "h": "z. B. Lärmgutachten, Sondernutzungserlaubnis."}, {"t": "txt", "c": "6.3.2", "x": "Basispläne / Flächenaufplanung", "h": "Brutto-/Nettofläche, abzuziehende Bereiche, FOS-Flächen mit m² und Personen (2 P/m²), Zaunlänge."}, {"t": "txt", "c": "6.3.3", "x": "Rettungs- und Fluchtwege", "h": "Anzahl und Breite, Entfluchtungspotenzial, längster Fluchtweg, Rettungsgräben."}, {"t": "cb", "c": "6.3.4", "x": "Gesonderte Plätze für Rollstuhlnutzer*innen"}, {"t": "txt", "c": "6.3.4.1", "x": "Beschreibung", "h": "Podest (Maße, Höhe), Rampe, Position, Personal.", "p": "6.3.4"}, {"t": "txt", "c": "6.4.2", "x": "Ein- und Auslassbereiche", "h": "Anzahl, Maße, Nutzung als Notausgang, VIP-Einlass, Barrierefreiheit."}, {"t": "txt", "c": "6.5", "x": "Zufahrten für Rettungsfahrzeuge", "h": "Örtlichkeit(en) und Beschreibung."}, {"t": "txt", "c": "6.6", "x": "Aufstellflächen und Zugangsbereiche für Einsatzkräfte", "h": "Örtlichkeit(en), Hinweise: 6 m Abstand Anleiterflächen, RTW-Stellflächen mind. 7 × 12 m."}, {"t": "txt", "c": "6.7", "x": "Flächen für Unfallhilfsstellen", "h": "Örtlichkeit(en) und Beschreibung."}, {"t": "txt", "c": "6.8.2", "x": "Entlastungsflächen / Evakuierungsflächen", "h": "Standard: „Im Fall einer Räumung werden die Personen direkt in den öffentlichen Verkehrsraum entlassen.“"}, {"t": "txt", "c": "6.9.2", "x": "Produktionsflächen", "h": "Größe und Lage."}, {"t": "txt", "c": "6.10.1", "x": "Parkplätze inkl. P+R-Konzept / Zufahrten"}, {"t": "txt", "c": "6.10.2", "x": "Öffentlicher Personenverkehr", "h": "Bus-, Bahn-, Straßenbahnlinien, nächster Bahnhof."}, {"t": "txt", "c": "6.10.3", "x": "Öffentlicher Straßenraum", "h": "Zufahrtsstraßen, Beschilderung."}, {"t": "txt", "c": "6.10.4", "x": "Rettungszufahrten", "h": "Aufzählung der Zufahrten."}, {"t": "H1", "c": "7", "x": "Infrastruktur und technische Sicherheitseinrichtungen"}, {"t": "txt", "c": "7.1.1", "x": "Brandmeldeeinrichtung"}, {"t": "txt", "c": "7.1.2", "x": "Brandbekämpfungseinrichtungen / Feuerwehrplan / Feuerwehrlaufkarten", "h": "Feuerlöscher (wer stellt), Brandsicherheitswache, Gastronomie."}, {"t": "txt", "c": "7.2.1", "x": "Absperrmaßnahmen: wo, zu welchem Zweck, mit welchen Mitteln?", "h": "Bauzäune (Anzahl/Meter), Hamburger Gitter, Crashbarriers, Abtrennungen."}, {"t": "txt", "c": "7.2.2", "x": "Sperrmaßnahmen technisch / organisatorisch", "h": "z. B. Zufahrtsschutz mit Betonblöcken / Fahrzeugsperren."}, {"t": "txt", "c": "7.3.1", "x": "Beschilderung: wo, zu welchem Zweck, mit welchen Mitteln?", "h": "Wegeführung, Fluchtwegbeschilderung, Flaggen, UHS-Kennzeichnung, LED-Wand-Hinweise."}, {"t": "cb", "c": "7.3.2", "x": "Es gibt eine systematische Besucherlenkung"}, {"t": "cb", "c": "7.4", "x": "Kamerasystem / Videoüberwachung vorhanden"}, {"t": "txt", "c": "7.4.1", "x": "Positionen und überwachte Bereiche", "p": "7.4"}, {"t": "txt", "c": "7.4.2", "x": "System und Überwachungszweck", "p": "7.4"}, {"t": "txt", "c": "7.4.3", "x": "Empfänger der Daten", "p": "7.4"}, {"t": "txt", "c": "7.4.4", "x": "Dauer der Speicherung", "p": "7.4"}, {"t": "txt", "c": "7.4.5", "x": "Rechtsgrundlage der Datenverarbeitung", "p": "7.4"}, {"t": "txt", "c": "7.4.6", "x": "Verantwortliche: Datenerhebung nach DSGVO (F55), Datenschutzbeauftragte*r (F56), Steuerung/Auswertung (F57)", "p": "7.4"}, {"t": "cb", "c": "7.5.1", "x": "Eine (feste) Beleuchtung auf dem Gelände ist nicht vorhanden"}, {"t": "txt", "c": "7.5.1.1", "x": "Beschreibung der temporären Beleuchtung", "h": "z. B. Lichtmasten mit Aggregat.", "p": "7.5.1"}, {"t": "txt", "c": "7.6.1", "x": "Sicherheitsbeleuchtung / redundante Lichtquellen: wie werden sie geschaltet?"}, {"t": "cb", "c": "7.7", "x": "Notfallbeschallung vorhanden"}, {"t": "txt", "c": "7.7.1", "x": "Technische Umsetzung der Notfallbeschallung (F58)", "h": "Von der allgemeinen Stromversorgung unabhängige Beschallungsanlage.", "p": "7.7"}, {"t": "std", "c": "7.7.2", "x": "Operative Abläufe und Steuerung der Notfallbeschallung", "h": "Standardtext: Aktivierung durch Tontechnik am FOH, Funkverbindung Veranstaltungsleitung–FOH, vorproduzierte mehrsprachige Sprachkonserven, Notfallmikrofon, Testlauf vor Einlass.", "p": "7.7"}, {"t": "cb", "c": "7.7.3", "x": "Es gibt autarke Beschallungsquellen (z. B. Megafone)", "p": "7.7"}, {"t": "txt", "c": "7.8.1", "x": "Stromversorgung / Notstrom: wie realisiert?", "h": "Netz, Aggregat, Bodentanks, Redundanz."}, {"t": "cb", "c": "7.8.2", "x": "Sicherheitsstromversorgung wird benötigt / eingesetzt"}, {"t": "txt", "c": "7.8.3", "x": "Verantwortlich für die Stromversorgung (F59)"}, {"t": "txt", "c": "7.9.1", "x": "Schutz vor Blitzschlag", "h": "Standard: „Die umliegenden Gebäude verfügen über eine Blitzschutzeinrichtung“ oder Unwetterplan NAT 2."}, {"t": "txt", "c": "7.10.1", "x": "Toiletten: Positionen, Berechnung", "h": "Bereiche, Berechnung nach MVStättVO bzw. VDI 6000 Blatt 3, Abschläge."}, {"t": "num", "c": "7.10.2", "x": "Anzahl Damen"}, {"t": "num", "c": "7.10.3", "x": "Anzahl Herren / Urinale"}, {"t": "num", "c": "7.10.4", "x": "Anzahl barrierefrei"}, {"t": "cb", "c": "7.11.1", "x": "Zuwasser nach Trinkwasserverordnung"}, {"t": "txt", "c": "7.11.2", "x": "Beschreibung Zu- und Abwasser"}, {"t": "txt", "c": "7.12.1", "x": "Abfall: Mülltonnen (Art, Position, Anzahl)"}, {"t": "txt", "c": "7.12.2", "x": "Abfall: Müllcontainer (Art, Position, Anzahl)"}, {"t": "H1", "c": "8", "x": "Organisatorisches Sicherheitsmanagement"}, {"t": "std", "c": "8.1", "x": "Risikobasierte Auswahl und Bemessung von Sicherheits- und Fachpersonal", "h": "Standardtext mit 13 Pflichtmitteilungen des Veranstalters."}, {"t": "std", "c": "8.2.1", "x": "Ordnungsdienstkonzept", "h": "Standardtext: Bemessungsparameter."}, {"t": "std", "c": "8.2.2", "x": "Auftreten & Aufgaben des Ordnungsdienstes", "h": "Standardtext: Einlasskontrolle, Besucherzahl, Fluchtwege, …"}, {"t": "txt", "c": "8.2.3", "x": "Anzahl & Positionen Ordnungsdienst", "h": "Anzahl gesamt, Positionen, oder „siehe angehängte Ordnungsdienstliste“."}, {"t": "std", "c": "8.2.4", "x": "Aufgaben der Leitung des Ordnungsdienstes", "h": "Standardtext."}, {"t": "std", "c": "8.2.5", "x": "Aufgaben der Mitarbeiter*innen des Ordnungsdienstes", "h": "Standardtext."}, {"t": "txt", "c": "8.2.6", "x": "Kennzeichnung des Sicherheitsdienstes", "h": "Standard: einheitliche Einsatzweste mit Firmenlogo und fortlaufender Nummer."}, {"t": "std", "c": "8.2.7", "x": "Unterweisung des Ordnungsdienstes", "h": "Standardtext."}, {"t": "std", "c": "8.3.1", "x": "Sanitätsdienstkonzept", "h": "Standardtext mit Bemessungsgrundlage (≤ 500 / > 500 / > 1.000 / > 20.000 PAX)."}, {"t": "std", "c": "8.3.2", "x": "Auftreten & Aufgaben des Sanitätsdienstes", "h": "Standardtext."}, {"t": "txt", "c": "8.3.3", "x": "Anzahl & Positionen Sanitätsdienst", "h": "Helfer*innen, KTW, RTW, Notärzt*innen, Einsatzleitung, UHS mit Behandlungs-/Pflegeplätzen."}, {"t": "std", "c": "8.3.4", "x": "Aufgaben der Leitung des Sanitätsdienstes", "h": "Standardtext."}, {"t": "std", "c": "8.3.5", "x": "Aufgaben der Mitarbeiter*innen des Sanitätsdienstes", "h": "Standardtext."}, {"t": "std", "c": "8.3.6", "x": "Kennzeichnung des Sanitätsdienstes", "h": "Standard: weißes Kreuz auf grünem Hintergrund."}, {"t": "std", "c": "8.3.7", "x": "Unterweisung des Sanitätsdienstes", "h": "Standardtext."}, {"t": "txt", "c": "8.3.8", "x": "Zusammenarbeit, Übergabe von Patient*innen, Fahrten mit Wegerecht", "h": "Übergabeort."}, {"t": "std", "c": "8.4.1", "x": "Aufgaben des Krisenteams / Koordinierungskreises", "h": "Standardtext: Vorbereitung, Reaktion, Nachsorge."}, {"t": "txt", "c": "8.4.2", "x": "Wie kommuniziert das Krisenteam primär?", "h": "z. B. Funkgeräte, persönlich, Mobiltelefon."}, {"t": "txt", "c": "8.4.3", "x": "Wie erfolgt die Einberufung des Krisenteams?"}, {"t": "txt", "c": "8.4.4", "x": "Wo trifft sich das Krisenteam im Krisenfall?"}, {"t": "txt", "c": "8.5.1", "x": "Organisatorische Lenkungsmaßnahmen (Publikumslenkung)", "h": "Wegweiser, Beschilderung Notausgänge, Sanitätsfläche."}, {"t": "txt", "c": "8.5.2", "x": "Sonstige Maßnahmen zur Publikumslenkung"}, {"t": "txt", "c": "8.6.1", "x": "Feuerwehr / Brandsicherheitswache", "h": "Anzahl Brandsicherheitswachen."}, {"t": "std", "c": "8.7.1", "x": "Angaben zu erwarteten Personenströmen (Räumung)", "h": "Standardtext; wählen: aktive Lenkung durch Ordnungsdienst JA / NEIN."}, {"t": "std", "c": "8.7.2", "x": "Begriffe und Abgrenzung (Evakuierung / Räumung)", "h": "Standardtext."}, {"t": "std", "c": "8.7.3", "x": "Räumungsprozess und Durchsagetexte", "h": "Standardtext + Durchsagetexte (technische Störung, Unwetter, Gefährdungslage; deutsch/englisch). Ort einsetzen."}, {"t": "H1", "c": "9", "x": "Kommunikation"}, {"t": "txt", "c": "9.1", "x": "Einweisung aller Beteiligten in das Sicherheitskonzept", "h": "z. B. Konzept wird vorab verschickt, Sicherheitsbesprechung [Uhrzeit]."}, {"t": "std", "c": "9.2.1", "x": "Kommunikation vor der Veranstaltung", "h": "Standardtext."}, {"t": "txt", "c": "9.2.2", "x": "Kommunikation während der Veranstaltung", "h": "Funk/Mobiltelefon, Kommunikationszentrale mit Gewerken, Kommunikation mit Publikum."}, {"t": "txt", "c": "9.2.3", "x": "Vorbereitende Sicherheitsgespräche", "h": "Termine (Datum, Art), Abstimmung unmittelbar vor Beginn, Funkgeräteausgabe."}, {"t": "std", "c": "9.2.4", "x": "Einsatzbesprechungen", "h": "Standardtext: Abstimmung mit BOS-Einsatzleitung im Sicherheitsgespräch."}, {"t": "H2", "c": "9.3.1", "x": "Notfallkommunikation"}, {"t": "cb", "c": "9.3.1.1", "x": "über direkte, persönliche Ansprache ohne technische Hilfsmittel"}, {"t": "cb", "c": "9.3.1.2", "x": "über direkte, persönliche Ansprache mit Notfallmegafon(en)"}, {"t": "cb", "c": "9.3.1.3", "x": "über Notfallbeschallung(sanlage)"}, {"t": "cb", "c": "9.3.1.4", "x": "über Einsprechstelle, an der Durchsagetexte manuell eingesprochen werden können"}, {"t": "cb", "c": "9.3.1.5", "x": "über Einspielgerät mit automatisch abspielbaren Durchsagetexten"}, {"t": "cb", "c": "9.3.1.6", "x": "mittels vorgefertigter Durchsagetexte"}, {"t": "txt", "c": "9.3.2", "x": "Kommunikation mit beteiligten Dritten"}, {"t": "txt", "c": "9.3.3", "x": "Kommunikation mit Publikum und Dritten vor der Veranstaltung", "h": "z. B. E-Mail-Verteiler, Social Media, Website."}, {"t": "txt", "c": "9.3.4", "x": "Kommunikation mit dem Publikum während der Veranstaltung", "h": "Beschallungsanlage, Megafon, LED-Wand, persönlich."}, {"t": "txt", "c": "9.3.5", "x": "Kommunikation mit dem Publikum nach der Veranstaltung"}, {"t": "txt", "c": "9.4.1", "x": "Presse: Wer darf (im Schadenfall) Informationen weitergeben?", "h": "Standard: ausschließlich der Veranstalter / Pressesprecher*in."}, {"t": "txt", "c": "9.5.1", "x": "Dokumentation: wie und von wem werden Besprechungen und Entscheidungen dokumentiert?", "h": "Standard: Protokolle; Verantwortliche siehe F61."}, {"t": "H1", "c": "10", "x": "Risikobeurteilung"}, {"t": "std", "c": "10.1", "x": "Schutzzielhierarchie und Hinweise zur Risikobewertung", "h": "Standardtext: Schutzzielhierarchie (8 Punkte wie 1.3) als Entscheidungshilfe; danach Einschätzung allgemeiner/abstrakter Gefährdungen (Naturereignis, Betriebsstörung, besucherbedingt)."}, {"t": "note", "c": "10.2", "x": "Allgemeine/abstrakte Gefährdungen (Naturereignis, Betriebsstörung, Sonstige) werden immer bewertet. Die folgenden Haken steuern, welche spezifischen Gefährdungen und Schutzmaßnahmen aus der Maßnahmenbibliothek übernommen werden."}, {"t": "H2", "c": "10.3.1", "x": "Veranstaltungs- und Produktionsorganisation"}, {"t": "cb", "c": "10.3.1.1", "x": "Leitung und Verantwortung (01.01)"}, {"t": "cb", "c": "10.3.1.2", "x": "Beauftragung von Personal(-dienstleistern)"}, {"t": "H2", "c": "10.3.2", "x": "Besondere Arbeitsstätten / Arbeitsbereiche"}, {"t": "cb", "c": "10.3.2.2", "x": "Arbeiten auf (Szenen-)Flächen und Aufbauten (02.02)"}, {"t": "cb", "c": "10.3.2.2.1", "x": "Szenenfläche/Bühne genutzt", "p": "10.3.2.2"}, {"t": "num", "c": "10.3.2.2.1.1", "x": "Größe der (größten) Szenenfläche in m²", "p": "10.3.2.2.1"}, {"t": "cb", "c": "10.3.2.2.2", "x": "Bühne mit Fußbodenhöhe > 1,5 m oder inkl. Überdachung > 5 m", "p": "10.3.2.2"}, {"t": "txt", "c": "10.3.2.2.2.1", "x": "Beschreibung der Bühne", "p": "10.3.2.2.2"}, {"t": "txt", "c": "10.3.2.2.2.2", "x": "Standsicher bis Windgeschwindigkeit / Windstärke", "p": "10.3.2.2.2"}, {"t": "cb", "c": "10.3.2.3", "x": "Arbeiten in Veranstaltungs- und Produktionsstätten mit Publikum (02.03)"}, {"t": "cb", "c": "10.3.2.4", "x": "Arbeiten auf Bühnen, Probebühnen, in Proberäumen (02.05)"}, {"t": "cb", "c": "10.3.2.4.2", "x": "Montagegeräusche, Musik, Effekteinspielungen, akustische Signale", "p": "10.3.2.4"}, {"t": "cb", "c": "10.3.2.4.5", "x": "Arbeiten bei fehlendem Tageslicht / wechselnder Beleuchtung", "p": "10.3.2.4"}, {"t": "cb", "c": "10.3.2.4.6", "x": "Auf-, Um-, Abbau von Bühnenbildern, manueller Transport", "p": "10.3.2.4"}, {"t": "cb", "c": "10.3.2.4.8", "x": "Elektrokarren, Stapler, Ameisen, Hubwagen", "p": "10.3.2.4"}, {"t": "cb", "c": "10.3.2.4.12", "x": "Pyrotechnik, Dampf-, Nebeleinsätze, Kälte-/Trockeneis", "p": "10.3.2.4"}, {"t": "cb", "c": "10.3.2.5", "x": "Vorkehrungen zum Brandschutz (02.06)"}, {"t": "cb", "c": "10.3.2.5.3", "x": "Einbringung von Aufbauten und Dekorationen", "p": "10.3.2.5"}, {"t": "cb", "c": "10.3.2.5.4", "x": "Einsatz von elektrischen Geräten", "p": "10.3.2.5"}, {"t": "cb", "c": "10.3.2.6", "x": "Arbeiten in Schalträumen, Regien, Sendekontrolle, Schnittplätzen"}, {"t": "cb", "c": "10.3.2.7", "x": "Arbeiten in Übertragungsfahrzeugen (Ü-Wagen)"}, {"t": "H2", "c": "10.3.3", "x": "Besondere Arbeitsmittel"}, {"t": "cb", "c": "10.3.3.1", "x": "Arbeitsmittel zum Bewegen und Halten von Lasten (Kettenzüge etc.)"}, {"t": "cb", "c": "10.3.3.3", "x": "Arbeitsmittel zum Bewegen von Personen (Hubarbeitsbühnen)"}, {"t": "cb", "c": "10.3.3.5", "x": "Lastaufnahme- und Anschlagmittel"}, {"t": "cb", "c": "10.3.3.6", "x": "Kamera(-bewegungs-)systeme / mobile Kameras"}, {"t": "cb", "c": "10.3.3.7", "x": "Elektrische Betriebsmittel, mobile elektrische Anlagen"}, {"t": "cb", "c": "10.3.3.8", "x": "Beleuchtung / Lichttechnik / Scheinwerfer"}, {"t": "cb", "c": "10.3.3.10", "x": "Videotechnik / LED-Wand"}, {"t": "cb", "c": "10.3.3.11", "x": "Beschallung"}, {"t": "cb", "c": "10.3.3.13", "x": "Einsatz von Leitern und Tritten"}, {"t": "cb", "c": "10.3.3.14", "x": "Rollgerüste"}, {"t": "cb", "c": "10.3.3.15", "x": "Stapler"}, {"t": "cb", "c": "10.3.3.16", "x": "Traversenlifte"}, {"t": "H2", "c": "10.3.4", "x": "Besondere Arbeitsverfahren"}, {"t": "cb", "c": "10.3.4.1", "x": "Szenenbau und Messebau"}, {"t": "cb", "c": "10.3.4.3", "x": "Bühnen- und Tribünenbau"}, {"t": "cb", "c": "10.3.4.4", "x": "Veranstaltungsrigging / Lasten über Personen"}, {"t": "cb", "c": "10.3.4.4.2", "x": "Technische/szenische Bewegungen oder Umbauten während der Veranstaltung", "p": "10.3.4.4"}, {"t": "cb", "c": "10.3.4.5", "x": "Manuelle Lastenhandhabung"}, {"t": "cb", "c": "10.3.4.6", "x": "Verlegen von Kabeln"}, {"t": "H2", "c": "10.3.5", "x": "Besondere Aufbauten / Aktionen / Effekte"}, {"t": "cb", "c": "10.3.5.1.1", "x": "Barrieren vor Szenenflächen (Bühnengraben)"}, {"t": "cb", "c": "10.3.5.1.2", "x": "Barrieren im Zuschauerbereich (Wellenbrecher)"}, {"t": "cb", "c": "10.3.5.1.4", "x": "Fahrgeschäfte, Spielgeräte"}, {"t": "txt", "c": "10.3.5.1.4.1", "x": "Beschreibung", "p": "10.3.5.1.4"}, {"t": "txt", "c": "10.3.5.1.4.2", "x": "Standsicher bis Windstärke", "p": "10.3.5.1.4"}, {"t": "cb", "c": "10.3.5.1.5", "x": "Zelt(e) > 75 m²"}, {"t": "txt", "c": "10.3.5.1.5.1", "x": "Beschreibung (Zelte und sonstige Aufbauten mit Maßen)", "p": "10.3.5.1.5"}, {"t": "txt", "c": "10.3.5.1.5.2", "x": "Standsicher bis Windstärke", "p": "10.3.5.1.5"}, {"t": "cb", "c": "10.3.5.1.6", "x": "Pagoden / Leichtzelte"}, {"t": "txt", "c": "10.3.5.1.6.1", "x": "Beschreibung", "p": "10.3.5.1.6"}, {"t": "txt", "c": "10.3.5.1.6.2", "x": "Standsicher bis Windstärke", "p": "10.3.5.1.6"}, {"t": "cb", "c": "10.3.5.2.1", "x": "Aktionen / Darstellungen: Tanz"}, {"t": "H2", "c": "10.3.6", "x": "Sonstiges"}, {"t": "cb", "c": "10.3.6.1", "x": "Anmietung von technischem Equipment"}, {"t": "cb", "c": "10.3.6.3", "x": "Crewcatering"}, {"t": "cb", "c": "10.3.6.4", "x": "Gastronomisches Angebot für Gäste/Besucher"}, {"t": "cb", "c": "10.3.6.4.1", "x": "Es wird mit offenem Feuer oder Gas gekocht, gewärmt, gegrillt", "p": "10.3.6.4"}, {"t": "cb", "c": "10.3.6.4.2", "x": "Es wird Alkohol ausgeschenkt", "p": "10.3.6.4"}, {"t": "cb", "c": "10.3.6.4.3.1", "x": "Ausschank in Gläsern / Glasflaschen", "p": "10.3.6.4"}, {"t": "cb", "c": "10.3.6.4.3.3", "x": "Mehrwegbecher", "p": "10.3.6.4"}, {"t": "cb", "c": "10.3.6.4.3.4", "x": "Kunststoffbecher", "p": "10.3.6.4"}, {"t": "cb", "c": "10.3.6.4.3.7", "x": "Für die Ausgabebehälter wird Pfand genommen", "p": "10.3.6.4"}, {"t": "txt", "c": "10.4.1", "x": "Veranstalterhaftpflichtversicherung: Umfang und Bedingungen", "h": "Standard: „Die Höhe der Deckungssummen wird individuell vom Betreiber nach Vorlage der Veranstaltungsbeschreibung festgelegt.“"}], "F": [{"c": "F01", "x": "Betreiber"}, {"c": "F02", "x": "Betreibervertreter*in / Ansprechpartner*in des Betreibers"}, {"c": "F03", "x": "Verantwortliche(r) für vorhandene Veranstaltungstechnik"}, {"c": "F04", "x": "Person(en), die das Hausrecht ausüben dürfen"}, {"c": "F07", "x": "Veranstalter*in"}, {"c": "F08", "x": "Ansprechpartner*in des/der Veranstalter*in"}, {"c": "F09", "x": "Person mit finaler Abbruchkompetenz und höchster Entscheidungskompetenz in Sicherheitsfragen"}, {"c": "F10", "x": "Produktionsleiter*in / Projektleiter*in"}, {"c": "F11", "x": "Redaktionsverantwortliche(r)"}, {"c": "F12", "x": "Veranstaltungsleiter*in (Person mit finaler Abbruchkompetenz)"}, {"c": "F13", "x": "Verantwortliche für Veranstaltungstechnik"}, {"c": "F14", "x": "Person(en), die direkt mit dem Publikum kommunizieren"}, {"c": "F15", "x": "Projektleiter*in der Agentur"}, {"c": "F16", "x": "Verantwortliche Elektrofachkraft"}, {"c": "F17", "x": "Ordnungsdienst"}, {"c": "F18", "x": "Ordnungsdienstleiter*in"}, {"c": "F19", "x": "Sanitätsdienst"}, {"c": "F20", "x": "Sanitätsdienstleiter*in"}, {"c": "F21", "x": "Bauamt / Denkmalschutzbehörde"}, {"c": "F22", "x": "Ansprechpartner*in Bauamt"}, {"c": "F23", "x": "Ordnungsamt"}, {"c": "F24", "x": "Ansprechpartner*in Ordnungsamt"}, {"c": "F25", "x": "Grünflächenamt"}, {"c": "F26", "x": "Ansprechpartner*in Grünflächenamt"}, {"c": "F27", "x": "Straßenverkehrsamt"}, {"c": "F28", "x": "Ansprechpartner*in Straßenverkehrsamt"}, {"c": "F29", "x": "Ansprechpartner*in Stadt/Gemeinde"}, {"c": "F30", "x": "Polizei"}, {"c": "F31", "x": "Ansprechpartner*in Polizei"}, {"c": "F32", "x": "Feuerwehr"}, {"c": "F33", "x": "Ansprechpartner*in Feuerwehr"}, {"c": "F34", "x": "Brandsicherheitswache (Feuerwehr) vor Ort"}, {"c": "F35", "x": "Koordinierungskreis"}, {"c": "F40", "x": "Hauptverantwortliche*r Bühnenmeister*in"}, {"c": "F42", "x": "Zweite*r Verantwortliche*r für Veranstaltungstechnik nach § 40 VStättVO"}, {"c": "F43", "x": "Gewerkeleiter*in Beleuchtung"}, {"c": "F47", "x": "Gewerkeleiter*in Beschallung"}, {"c": "F50", "x": "Caterer für Künstler / VIP / Crewcatering"}, {"c": "F51", "x": "Ansprechpartner*in Crewcatering"}, {"c": "F53", "x": "Ansprechpartner*in des Gastronomen"}, {"c": "F55", "x": "Verantwortliche(r) für die Datenerhebung im Sinne der DSGVO (Videoüberwachung)"}, {"c": "F56", "x": "Datenschutzbeauftragte(r)"}, {"c": "F57", "x": "Steuerung des Kamerasystems und Auswertung der Bilder"}, {"c": "F58", "x": "Verantwortlich für die Notfallbeschallung"}, {"c": "F59", "x": "Verantwortlich für die Stromversorgung"}, {"c": "F60", "x": "Verantwortlich für Veröffentlichung/Weitergabe von Informationen"}, {"c": "F61", "x": "Verantwortliche für Dokumentation von Besprechungen und Entscheidungen"}], "GAP": [{"c": "AKUT 01", "x": "Manuelle Sofort-Räumung im „Veranstaltungsbetrieb“"}, {"c": "AKUT 02", "x": "Manuelle Sofort-Räumung im „Auf-/Abbaubetrieb“"}, {"c": "AKUT 03", "x": "Manuelle planbare Räumung im „Veranstaltungsbetrieb“"}, {"c": "AKUT 04", "x": "Manuelle planbare Räumung im „Auf-/Abbaubetrieb“"}, {"c": "AKUT 05", "x": "Brand- und/oder Explosionsgefährdung"}, {"c": "AKUT 06", "x": "Amoklage (Gefahr durch Personen außerhalb des Produktionsbereichs)"}, {"c": "AKUT 07", "x": "Verdächtiger Gegenstand im Veranstaltungsbetrieb"}, {"c": "AKUT 08", "x": "Ungewöhnlicher Geruch im Veranstaltungsbetrieb"}, {"c": "AKUT 09", "x": "Bombendrohung während des Veranstaltungsbetriebs"}, {"c": "AKUT 10", "x": "Akute Terrorwarnung während des Veranstaltungsbetriebs"}, {"c": "AKUT 11", "x": "Bedrohung (Gefährder innerhalb des Veranstaltungsbereichs)"}, {"c": "BS 1", "x": "Technische Störung (Stromausfall / Ausfall technischer Einrichtungen)"}, {"c": "MED 1", "x": "Unfall / Personenschaden / medizinischer Notfall"}, {"c": "NAT 1", "x": "Unwetterwarnung Warnstufe 1 – Starkwind mit Böen über Windstärke 5 (> 38 km/h)"}, {"c": "NAT 2", "x": "Gewitter und Unwetterwarnung Warnstufe 2 – Starkwind mit Böen über Windstärke 8 (> 74 km/h)"}, {"c": "NAT 3", "x": "Schneefall, Blitzeis"}, {"c": "NAT 4", "x": "Niedrige Außentemperaturen"}, {"c": "NAT 5", "x": "Hohe Außentemperaturen"}, {"c": "PAX 1", "x": "Überfüllung"}, {"c": "PAX 2", "x": "Verhaltensauffällige Person (Pöbelei, sexuelle Belästigung etc.)"}, {"c": "PAX 3", "x": "Streit, Schlägerei, Überfall, Raub"}, {"c": "PAX 4", "x": "Diebstahl (auf frischer Tat betroffen)"}, {"c": "PAX 5", "x": "Vermisste oder aufgefundene Person"}, {"c": "PAX 6", "x": "Demonstration"}, {"c": "PAX 7", "x": "Störungen durch Flashmob, Einzelaktionen"}, {"c": "Sonst 1", "x": "Ereignis vor der Veranstaltung, das eine Absage aus Pietätsgründen gebieten könnte"}, {"c": "Sonst 2", "x": "Absage / Verhinderung des Hauptacts unmittelbar vor oder während der Veranstaltung"}, {"c": "Sonst 3", "x": "Ereignis außerhalb der Veranstaltung, das einen Abbruch aus Pietätsgründen gebieten könnte"}], "ANL": ["Lageplan / Grundplan inkl. genutzter Flächen", "Flucht- und Rettungswegeplan", "Bühnen-/Backstageplan", "Toilettenplan", "Übersichtskarte / Verkehr (Screenshot)", "Ordnungsdienstliste / -konzept des Dienstleisters", "Sanitätsdienst: Einsatzplan / Planung", "Timetable / Programmablauf", "Statik / Prüfbücher (Bühne, Zelte, Fliegende Bauten)", "Lärmgutachten", "Sonstiges"], "LINKS": [{"label": "2.1.3.1 Gesamtveranstaltung / 2.1.3.2 Teil einer Gesamtveranstaltung", "codes": ["2.1.3.1", "2.1.3.2"], "always": false, "haz": "12.01 Mangelnde Kommunikation, 12.02 Organisatorische Mängel"}, {"label": "2.1.3.5 Produktion im Freien", "codes": ["2.1.3.5"], "always": false, "haz": "08.01 Klimatische Belastungen (Hitze, Kälte, UV, Sturm, Regen, Schnee, Eis, Hagel)"}, {"label": "2.1.3.5.2 Veranstaltung im öffentlichen Raum", "codes": ["2.1.3.5.2"], "always": false, "haz": "11.01 Betreten des Produktionsbereichs durch unberechtigte Personen"}, {"label": "2.1.3.9 Produktion auf oder am Wasser", "codes": ["2.1.3.9"], "always": false, "haz": "09.x Ertrinken, Sturz ins Wasser"}, {"label": "2.1.3.10 Lautes Umfeld", "codes": ["2.1.3.10"], "always": false, "haz": "07.01 Lärm"}, {"label": "3.1.3 Hohe Personendichten", "codes": ["3.1.3"], "always": false, "haz": "11.01 Gedränge infolge (zu) hoher Personendichte"}, {"label": "3.2.5 Publikumsbedingte Risiken (immer)", "codes": ["3.2.5"], "always": true, "haz": "11.01 Aggressionspotenzial, Ausfallerscheinungen (Alkohol/Drogen), Besucherstromkollision bei Räumung, Personendichte/Orientierungslosigkeit bei Räumung, mobilitätseingeschränkte Besucher*innen; PAX 2 verhaltensauffällige Person; PAX 5 vermisste/aufgefundene Person; 12.04 / MED 1 medizinischer Notfall"}, {"label": "4.1.2.2.4 Mitwirken von Kindern oder Jugendlichen", "codes": ["4.1.2.2.4"], "always": false, "haz": "01.02 Glasbruch, defekte Spielgeräte, Spielzeugteile; 01.05 rutschige Böden, Stolperstellen; 01.06 Absturzkante; 02.01 Steckdosen ohne Kindersicherung; 03.01–03.03 Gefahrstoffe (Haut, Einatmen, Verschlucken); 06.01 heiße Stoffe/Oberflächen; 07.01 Lärm; 08.01 Hitze/Kälte; 09.x Sturz ins Wasser; 10.00 psychische Belastung; 11.03 giftige Pflanzen"}, {"label": "4.1.2.2.4.1 Kinder- und Jugendschutz", "codes": ["4.1.2.2.4.1"], "always": false, "haz": "13.04 Verstöße gegen das Jugendschutzgesetz"}, {"label": "4.1.2.2.5 Mobilitätseingeschränkte Mitwirkende/Gäste", "codes": ["4.1.2.2.5"], "always": false, "haz": "12.06 Ungenügende Notfallorganisation (Evakuierung mobilitätseingeschränkter Personen)"}, {"label": "Immer (Kap. 10)", "codes": [], "always": true, "haz": "NAT Starkregen, Gewitter/Unwetter, Sturm, Unwetterwarnung, Schnee/Blitzeis, hohe/niedrige Außentemperaturen; AKUT 05 Brand/Explosion; BS Arbeitsunfall, Gebäudeschaden, Stromausfall, Verkehrsunfall; AKUT 07–10; PAX 1, PAX 3 …"}, {"label": "2.1.2.1.1 Musikrichtung: Rock / Alternative / Indie", "codes": ["2.1.2.1.1"], "always": false, "haz": "11.01 Gedränge vor der Bühne; Crowdsurfing/Pogo: Kopf- und Nackenverletzungen; Alkoholintoxikation; 07.01 Lärm (Gehörschäden Publikum)", "pub": "Gemischtes Alter (18–50), überwiegend Bier, mittleres Gedränge vor der Bühne; bei härteren Acts Pogo und Crowdsurfing.", "mass": ["Wellenbrecher/Bühnengraben mit Grabenpersonal", "Gehörschutz kostenlos anbieten, Pegel nach DIN 15905-5", "Crowdsurfer im Graben annehmen und seitlich ausleiten", "Trinkwasser im Graben"], "grp": "genre"}, {"label": "2.1.2.1.2 Musikrichtung: Klassik / Oper / Orchester", "codes": ["2.1.2.1.2"], "always": false, "haz": "MED internistische Notfälle (ältere Besucher*innen); Stürze auf Treppen/Tribünen; Orientierungslosigkeit bei Räumung (Dunkelheit, Bestuhlung)", "pub": "Älteres Publikum, überwiegend Sitzplätze, geringe Dynamik; medizinische Notfälle eher internistisch (Herz-Kreislauf, Stürze).", "mass": ["Sanitätsdienst mit Schwerpunkt internistische Versorgung, AED gut erreichbar", "Beleuchtete Stufen, Platzanweiser*innen", "Räumung über Sitzreihen planen, Durchsagen ruhig und klar"], "grp": "genre"}, {"label": "2.1.2.1.3 Musikrichtung: Pop / Mainstream", "codes": ["2.1.2.1.3"], "always": false, "haz": "11.01 Gedränge FOS bei Hauptacts; Hitze/Dehydrierung bei langen Wartezeiten; Minderjährige ohne Begleitung (JuSchG); PAX 5 vermisste Personen/Kinder", "pub": "Breites Publikum, auch Familien und Jugendliche; Fans drängen bei Stars nach vorn, viele Erstbesucher*innen ohne Festivalerfahrung.", "mass": ["Füllstandssteuerung FOS 1", "Wasserausgabe, Schatten", "Kinderanlaufstelle/Treffpunkt, Armbänder mit Telefonnummer", "Jugendschutzkontrollen"], "grp": "genre"}, {"label": "2.1.2.1.4 Musikrichtung: Tanzveranstaltung / Clubformat", "codes": ["2.1.2.1.4"], "always": false, "haz": "Kreislaufprobleme, Überhitzung; Drogen- und Mischkonsum; Rutschige Tanzflächen", "pub": "Bewegtes Publikum, lange Aufenthaltsdauer, Konsum von Alkohol und teils Drogen; Nachtzeit.", "mass": ["Awareness-Team, Ruhezone (Chill-out)", "Wasser kostenlos", "Sanitätsdienst mit Erfahrung bei Intoxikationen"], "grp": "genre"}, {"label": "2.1.2.1.5 Musikrichtung: Hip-Hop / Rap / Deutschrap / Trap", "codes": ["2.1.2.1.5"], "always": false, "haz": "11.01 Gedränge/Crowd Crush FOS 1; Moshpits: Stürze, Kopfverletzungen; PAX 3 Streit/Schlägerei; Pyrotechnik aus dem Publikum; Alkohol- und Mischintoxikation; PAX 1 Überfüllung, Zaun-/Bühnensturm", "pub": "Sehr junges Publikum (16–25), hohe Dynamik, Moshpits und „Wall of Death“ auf Ansage der Acts, starker Drang nach vorn, Bengalos aus dem Publikum, Alkohol- und Mischkonsum; Gefahr eines Bühnensturms oder Durchbrechens bei Verspätung oder Aufrufen des Acts (Lehre aus Astroworld 2021).", "mass": ["Wellenbrecher, ggf. zweiter Wellenbrecher, Bühnengraben stark besetzt", "Absprache mit dem Management: keine Aufrufe zu Bühnensturm/Zaunüberwindung, Show-Stop-Verfahren vereinbart", "Erhöhte Sicht nach vorn (Podest für Ordnungsdienst), Crowd-Monitoring", "Einlasskontrolle auf Pyrotechnik", "Sanitätsdienst verstärkt im Bühnenbereich"], "grp": "genre"}, {"label": "2.1.2.1.6 Musikrichtung: Elektronische Musik: Techno / House / Trance", "codes": ["2.1.2.1.6"], "always": false, "haz": "Drogen-/Mischintoxikation (GHB-Bewusstlosigkeit); Überhitzung/Hyponatriämie; Dehydrierung; 10.00 psychische Krisen", "pub": "Lange Veranstaltungsdauer, Nacht, hoher Anteil Stimulanzien (MDMA, Amphetamine, Ketamin, GHB); höchste Patientenrate unter den Genres (niederländische Studie 2025: Median 24 statt 15 Patient*innen je 10.000).", "mass": ["Sanitätsdienst aufstocken, Erfahrung mit Intoxikationen, ggf. Drug-Checking/Infostand (Safer Use)", "Kostenloses Trinkwasser, Ruhezonen", "Awareness-Team", "Klare Kooperation mit Polizei zu Drogenfunden"], "grp": "genre"}, {"label": "2.1.2.1.7 Musikrichtung: Elektronische Musik: EDM / Bass / Hardstyle / Hardcore", "codes": ["2.1.2.1.7"], "always": false, "haz": "11.01 Gedränge; Moshpits; Drogenintoxikation, Überhitzung; Effekte: CO2, Pyro, Laser (07.05)", "pub": "Junges Publikum, hohe Dichte und Sprünge vor der Bühne, Moshpits (vor allem Dubstep/Hardcore), Stimulanzien; Pyro-, CO2- und Lasereffekte auf der Bühne.", "mass": ["Wellenbrecher und Graben", "Effektabnahme, Laserschutzbeauftragte*r", "Sanitätsdienst verstärkt", "Wasser und Ruhezonen"], "grp": "genre"}, {"label": "2.1.2.1.8 Musikrichtung: Metal / Hardcore / Punk", "codes": ["2.1.2.1.8"], "always": false, "haz": "Moshpit-/Crowdsurfing-Verletzungen (Kopf, Nacken); Gedränge an Grabenkante; Alkoholintoxikation; 07.01 Lärm", "pub": "Erfahrenes Publikum mit eigener Pit-Kultur (Circle Pit, Wall of Death, Crowdsurfing in großer Zahl); hohe Rate an Kopfverletzungen und Prellungen (US-Studie: ca. 99 Patient*innen je 10.000, 20 % durch Crowdsurfing).", "mass": ["Grabenteam speziell für Crowdsurfer, Ausleitung seitlich", "Sanitätsdienst mit Trauma-Schwerpunkt nah am FOS", "Gehörschutz", "Pit-Regeln kommunizieren"], "grp": "genre"}, {"label": "2.1.2.1.9 Musikrichtung: Schlager / Party-Schlager / Mallorca-Party", "codes": ["2.1.2.1.9"], "always": false, "haz": "Alkoholintoxikation; Hitze plus Alkohol: Kreislaufkollaps; PAX 3 Schlägereien; Glasbruch (wenn Glas zugelassen)", "pub": "Gemischtes Alter, starke Trinkkultur, Kostüme; viele Kreislaufkollapse aus Hitze plus Alkohol, Auseinandersetzungen am späten Abend.", "mass": ["Ausschank begrenzen (kein Flatrate-Trinken), Jugendschutz", "Glasverbot, Wasser", "Ordnungsdienst gegen Abend verstärken", "Sanitätsdienst auf Intoxikationen ausgelegt"], "grp": "genre"}, {"label": "2.1.2.1.10 Musikrichtung: Volksmusik / Blasmusik / Festzelt", "codes": ["2.1.2.1.10"], "always": false, "haz": "Alkoholintoxikation; Stürze von Bänken/Tischen; Zeltüberfüllung", "pub": "Gemischtes, teils älteres Publikum; Bierzelt mit Bänken, starker Alkoholkonsum, Tanzen auf Bänken.", "mass": ["Füllstandsregelung Zelt", "Bankordnung, Ordnungsdienst im Zelt", "Sanitätsdienst"], "grp": "genre"}, {"label": "2.1.2.1.11 Musikrichtung: Teen-Pop / K-Pop / Boy- und Girlgroups", "codes": ["2.1.2.1.11"], "always": false, "haz": "Rennen beim Einlass / Gedränge am Tor; Hitze, Dehydrierung, Synkopen (Ohnmacht); PAX 5 vermisste Kinder; Wartende über Nacht (Camping vor dem Gelände)", "pub": "Sehr junges, überwiegend weibliches Publikum (oft unter 16); Fans warten stunden- bis tagelang vor dem Einlass, Rennen zur Bühne bei Öffnung, Kreislaufprobleme durch Warten ohne Essen/Trinken, viele Eltern als Abholer.", "mass": ["Einlass mit Dosierung, kein Rennen (Gehen-Anweisung, Zwischenstopps)", "Warteschlangenmanagement ab dem Vortag, Wasser und Toiletten im Wartebereich", "Abhol-/Elterntreffpunkt, Kinderanlaufstelle", "Sanitätsdienst schon im Wartebereich"], "grp": "genre"}, {"label": "2.1.2.1.12 Musikrichtung: Jazz / Blues / Singer-Songwriter / Akustik", "codes": ["2.1.2.1.12"], "always": false, "haz": "MED internistische Notfälle; Stürze", "pub": "Ruhiges, eher älteres Publikum, oft Sitzplätze; geringe Dynamik.", "mass": ["Standard-Sanitätsdienst, AED", "Gute Beleuchtung der Wege"], "grp": "genre"}, {"label": "2.1.2.1.13 Musikrichtung: Reggae / Dancehall / Afrobeats / Latin", "codes": ["2.1.2.1.13"], "always": false, "haz": "Cannabis-Konsum (Jugendschutz, Konsumverbotszonen KCanG); Hitze", "pub": "Entspanntes, gemischtes Publikum, Tanzen, teils Cannabiskonsum (seit April 2024 im öffentlichen Raum eingeschränkt erlaubt, KCanG).", "mass": ["Regelung zu Cannabis in der Hausordnung, Jugendschutz", "Wasser, Schatten"], "grp": "genre"}, {"label": "2.1.2.1.14 Musikrichtung: Kinder- und Familienkonzert", "codes": ["2.1.2.1.14"], "always": false, "haz": "PAX 5 vermisste Kinder; Kinderwagen in Rettungswegen; Gehörschäden bei Kindern", "pub": "Kinder mit Eltern, Kinderwagen, früher Beginn.", "mass": ["Kinderanlaufstelle, Armbänder", "Kinderwagenparkplatz", "Pegelbegrenzung, Gehörschutz für Kinder"], "grp": "genre"}, {"label": "3.2.6.1 Verhalten: Moshpits / Circle Pits / Wall of Death zu erwarten", "codes": ["3.2.6.1"], "always": false, "haz": "Moshpit-Verletzungen (Kopf, Nacken, Prellungen); Gedränge", "mass": ["Grabenpersonal, Sichtposten", "Absprache mit Acts (keine Wall of Death ohne Freigabe)", "Sanitätsdienst nah am FOS"], "grp": "genre"}, {"label": "3.2.6.2 Verhalten: Crowdsurfing zu erwarten", "codes": ["3.2.6.2"], "always": false, "haz": "Stürze aus Kopfhöhe; Verletzungen des Grabenpersonals", "mass": ["Grabenteam mit Einweisung, Annahme über Wellenbrecher", "Ausleitung seitlich, Hinweis in der Hausordnung"], "grp": "genre"}, {"label": "3.2.6.3 Verhalten: Starker Alkoholkonsum zu erwarten", "codes": ["3.2.6.3"], "always": false, "haz": "Alkoholintoxikation; PAX 3 Aggression", "mass": ["Ausschankregeln, kein Ausschank an Betrunkene", "Jugendschutzkontrollen", "Ordnungsdienst gegen Abend verstärken"], "grp": "genre"}, {"label": "3.2.6.4 Verhalten: Konsum illegaler Substanzen zu erwarten", "codes": ["3.2.6.4"], "always": false, "haz": "Drogen-/Mischintoxikation; Überhitzung", "mass": ["Sanitätsdienst mit Intoxikations-Schwerpunkt", "Awareness-Team, Safer-Use-Information", "Abstimmung mit Polizei"], "grp": "genre"}, {"label": "3.2.6.5 Verhalten: Pyrotechnik durch das Publikum zu erwarten", "codes": ["3.2.6.5"], "always": false, "haz": "05.01 Brand, Verbrennungen; Panik", "mass": ["Einlasskontrollen gezielt auf Pyro", "Kommunikation „Pyro verboten“ vorab", "Löschmittel im FOS"], "grp": "genre"}, {"label": "3.2.6.6 Verhalten: Lange Wartezeiten / Camping vor dem Einlass, Rennen beim Öffnen", "codes": ["3.2.6.6"], "always": false, "haz": "Gedränge am Einlass; Hitze, Dehydrierung", "mass": ["Wartezonen mit Wasser/WC", "Dosierter Einlass ohne Rennen"], "grp": "genre"}, {"label": "3.2.6.7 Verhalten: Acts rufen erfahrungsgemäß zu Aktionen auf (Bühnensturm, Zaun, Pit)", "codes": ["3.2.6.7"], "always": false, "haz": "Crowd Crush; Bühnensturm", "mass": ["Vertragliche Absprache, Show-Stop-Verfahren mit Bühnenmanagement"], "grp": "genre"}, {"label": "3.2.6.8 Verhalten: Rivalisierende Fangruppen / Konflikte zwischen Szenen", "codes": ["3.2.6.8"], "always": false, "haz": "PAX 3 Schlägereien", "mass": ["Lagebild mit Polizei, Trennung von Gruppen"], "grp": "genre"}]}</script>
+<script>
+{
+// ---- Firestore-REST-Anbindung (ohne SDK, ohne Konto) ----
+const FB = {"apiKey":"AIzaSyCcsuObejU0dUu2qvGtOoP440ey_EoEYIk","projectId":"sicherheitskonzepte"};
+const FS = 'https://firestore.googleapis.com/v1/projects/'+FB.projectId+'/databases/(default)/documents/';
+const rid = n => { const a=new Uint8Array(n); crypto.getRandomValues(a); return Array.from(a,b=>'abcdefghijkmnpqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ23456789'[b%56]).join(''); };
+function enc(v){ if(v===null||v===undefined) return {nullValue:null}; if(typeof v==='boolean') return {booleanValue:v};
+  if(typeof v==='number') return Number.isInteger(v)?{integerValue:String(v)}:{doubleValue:v}; if(typeof v==='string') return {stringValue:v};
+  if(Array.isArray(v)) return {arrayValue:{values:v.map(enc)}}; const f={}; for(const k in v) if(v[k]!==undefined) f[k]=enc(v[k]); return {mapValue:{fields:f}}; }
+function dec(x){ if(!x) return null; if('stringValue' in x) return x.stringValue; if('booleanValue' in x) return x.booleanValue; if('integerValue' in x) return Number(x.integerValue);
+  if('doubleValue' in x) return x.doubleValue; if('nullValue' in x) return null; if('timestampValue' in x) return x.timestampValue;
+  if('arrayValue' in x) return (x.arrayValue.values||[]).map(dec); if('mapValue' in x){ const o={}, f=x.mapValue.fields||{}; for(const k in f) o[k]=dec(f[k]); return o; } return null; }
+const decDoc = d => { const o={}, f=d.fields||{}; for(const k in f) o[k]=dec(f[k]); return o; };
+const encFields = o => enc(o).mapValue.fields;
+const fp = k => /^[A-Za-z_][A-Za-z_0-9]*$/.test(k)?k:'`'+k.replace(/[`\\]/g,m=>'\\'+m)+'`';
+async function api(method,path,body,qs){ const u=FS+path+'?key='+encodeURIComponent(FB.apiKey)+(qs||'');
+  const r=await fetch(u,{method,headers:body?{'Content-Type':'application/json'}:{},body:body?JSON.stringify(body):undefined});
+  if(r.status===404) return null; if(!r.ok) throw new Error('Firestore '+r.status); return r.status===204?{}:r.json(); }
+const snapOf=(id,data)=>({id, exists:data!=null, data:()=>data, metadata:{fromCache:false}});
+// Modus: #k=<id> (einzelnes Konzept, z. B. für Externe) oder #v=<id> (eigenes Verzeichnis)
+function readHash(){ const h=location.hash.slice(1), m={}; h.split('&').forEach(p=>{ const i=p.indexOf('='); if(i>0) m[p.slice(0,i)]=decodeURIComponent(p.slice(i+1)); }); return m; }
+let H=readHash(), VID=null, SINGLE=null;
+try{ if(H.v) localStorage.setItem('sk_v',H.v); }catch(_){}
+if(H.k) SINGLE=H.k; else { try{ VID=H.v||localStorage.getItem('sk_v'); }catch(_){ VID=H.v||null; } if(!VID){ VID=rid(24); } if(!H.v) history.replaceState(null,'','#v='+VID); }
+let verzCache=null;
+async function verzGet(){ if(!VID) return {items:{}}; const d=await api('GET','verzeichnis/'+VID); verzCache=d?decDoc(d):{items:{}}; verzCache.items=verzCache.items||{}; return verzCache; }
+async function verzPut(id,val){ if(!VID) return; const body={fields:{items:{mapValue:{fields:val?{[id]:enc(val)}:{}}}}};
+  await api('PATCH','verzeichnis/'+VID,body,'&updateMask.fieldPaths='+encodeURIComponent('items.'+fp(id))); }
+const fdb = {
+  doc: p => ({
+    get: async()=>{ const d=await api('GET',p); const data=d?decDoc(d):null; return snapOf(p.split('/').pop(), data&&data.del?null:data); },
+    set: async v=>{ await api('PATCH',p,{fields:encFields(v)});
+      const s=p.split('/'); if(s.length===2&&s[0]==='konzepte'){ await verzPut(s[1],{title:v.title||'',updatedAt:v.updatedAt||Date.now()}); } },
+    delete: async()=>{ const s=p.split('/'); if(s.length===2&&s[0]==='konzepte'){ await api('PATCH',p,{fields:{del:{booleanValue:true}}},'&updateMask.fieldPaths=del'); await verzPut(s[1],null); } }
+  }),
+  collection: p => ({ onSnapshot:(cb,err)=>{ let stop=false, t=null;
+    const tick=async()=>{ if(stop) return; if(document.visibilityState==='hidden'){ t=setTimeout(tick,5000); return; }
+      try{ let docs=[];
+        if(p==='konzepte'){ const ids=SINGLE?[SINGLE]:Object.keys((await verzGet()).items);
+          for(const id of ids){ if(id===curId||SINGLE){ const d=await api('GET','konzepte/'+id); const x=d?decDoc(d):null; if(x&&!x.del) docs.push(snapOf(id,x)); }
+            else { const m=verzCache.items[id]; docs.push(snapOf(id,{title:m.title,updatedAt:m.updatedAt})); } } }
+        else { const r=await api('GET',p,null,'&pageSize=300'); docs=((r&&r.documents)||[]).map(d=>snapOf(d.name.split('/').pop(),decDoc(d))); }
+        if(!stop) cb({docs,metadata:{fromCache:false}}); }
+      catch(e){ if(err) err(e); }
+      if(!stop) t=setTimeout(tick, p==='konzepte'?12000:30000); };
+    tick(); return ()=>{ stop=true; clearTimeout(t); }; } })
+};
+window.addEventListener('hashchange',()=>{ const h=readHash(); if((h.k&&h.k!==SINGLE)||(h.v&&h.v!==VID)) location.reload(); });
+
+const D = JSON.parse(document.getElementById('katalog').textContent);
+const $ = (s,r=document)=>r.querySelector(s);
+const el = (tag, props={}, kids=[]) => { const e=document.createElement(tag); for(const k in props){ if(k==='text') e.textContent=props[k]; else if(k==='cls') e.className=props[k]; else if(k.startsWith('on')) e.addEventListener(k.slice(2),props[k]); else if(k in e && k!=='list') e[k]=props[k]; else e.setAttribute(k,props[k]); } for(const c of [].concat(kids)) if(c!=null) e.append(c.nodeType?c:document.createTextNode(c)); return e; };
+
+// Kapitel aufbauen
+const chapters=[]; let ch=null;
+for(const it of D.K){ if(it.t==='H1'){ ch={c:it.c,x:it.x,items:[]}; chapters.push(ch);} else if(ch) ch.items.push(it); }
+const byCode={}; D.K.forEach(i=>byCode[i.c]=i);
+const depth = it => { let d=0,p=it.p; while(p){ d++; p=byCode[p]&&byCode[p].p; } return Math.min(d,4); };
+
+// Zustand
+let results=[], requests=[], unsubR=null, unsubQ=null;
+let usr=null, me='', readOnly=false, base=null, lastMeta=null;
+let db=null, list=[], curId=null, cur=null, dirty=false, saving=false, saveTimer=null, view='k:0', loadedAt=0;
+const blank = () => ({title:'',a:{},tb:{},f:{},g:{},n:{}});
+const status = t => { $('#status').textContent=t; };
+
+const checked = c => !!(cur && cur.a[c]===true);
+const visible = it => { let p=it.p; while(p){ if(!checked(p)) return false; p=byCode[p]&&byCode[p].p; } return true; };
+const answered = it => { const v=cur.a[it.c]; if(it.t==='cb') return v===true; if(it.t==='std') return true; if(it.t==='tbl') return !!(cur.tb[it.c]&&cur.tb[it.c].some(r=>r.some(x=>x))); return v!=null && String(v).trim()!==''; };
+
+function titleOf(c){ return (c && (c.a['0.1']||c.title)) || 'Unbenanntes Konzept'; }
+
+function changed(){
+  if(!cur) return;
+  dirty=true; status('Ungespeichert …');
+  clearTimeout(saveTimer); saveTimer=setTimeout(save,1200);
+  renderNavCounts();
+}
+// Gemeinsames Bearbeiten: Änderungen feldweise zusammenführen
+const clone=x=>x==null?x:JSON.parse(JSON.stringify(x));
+function leaves(d){ const L={}; if(!d) return L; L['title']=d.title;
+  for(const sec of ['a','tb']) for(const k in (d[sec]||{})) L[sec+'\u0001'+k]=d[sec][k];
+  for(const sec of ['f','g','n']) for(const k in (d[sec]||{})) for(const f in (d[sec][k]||{})) L[sec+'\u0001'+k+'\u0001'+f]=d[sec][k][f];
+  return L; }
+function setLeaf(key,val){ if(key==='title'){ cur.title=val; return; } const [sec,k,f]=key.split('\u0001'); cur[sec]=cur[sec]||{};
+  if(f!==undefined){ const o=cur[sec][k]||(cur[sec][k]={}); if(val===undefined) delete o[f]; else o[f]=val; return; }
+  if(val===undefined){ delete cur[sec][k]; return; }
+  const old=cur[sec][k]; if(Array.isArray(old)&&Array.isArray(val)){ old.length=0; old.push(...clone(val)); } else cur[sec][k]=clone(val); }
+// Übernimmt Änderungen anderer, die lokal nicht ebenfalls geändert wurden. Rückgabe: Anzahl übernommener Felder
+function applyRemote(remote){
+  if(!cur) return 0; const B=leaves(base), R=leaves(remote), C=leaves(cur); let n=0;
+  for(const k of new Set([...Object.keys(B),...Object.keys(R)])){ const b=JSON.stringify(B[k]), r=JSON.stringify(R[k]);
+    if(b!==r && JSON.stringify(C[k])===b){ setLeaf(k,clone(R[k])); n++; } }
+  base=clone(remote); return n; }
+const busy=()=>{ const a=document.activeElement; return a && a.closest && a.closest('#main') && /^(TEXTAREA|INPUT|SELECT)$/.test(a.tagName); };
+let pendingRender=false;
+function remoteArrived(n,meta){ if(!n) return; showWho(meta); const b=$('#syncBanner');
+  b.textContent=n+(n===1?' Änderung':' Änderungen')+' von anderer Stelle übernommen.'; b.hidden=false; clearTimeout(b._t); b._t=setTimeout(()=>{b.hidden=true;},6000);
+  if(busy()) pendingRender=true; else { renderNav(); render(); } }
+document.addEventListener('focusout',()=>setTimeout(()=>{ if(pendingRender && !busy()){ pendingRender=false; renderNav(); render(); } },50));
+async function showWho(meta){ lastMeta=meta||lastMeta; const w=$('#who'); if(!w) return; w.textContent='';
+  if(!lastMeta||!lastMeta.updatedAt) return; const t=new Date(lastMeta.updatedAt).toLocaleString('de-DE',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'});
+  let name=''; if(lastMeta.updatedBy===me) name='dir'; else if(lastMeta.updatedName) name=lastMeta.updatedName;
+  w.textContent='Zuletzt geändert '+t+(name?' von '+name:''); }
+function applyReadOnly(){ $('#roBanner').hidden=!readOnly; $('#newBtn').hidden=readOnly; $('#delBtn').hidden=readOnly;
+  if(readOnly) for(const x of document.querySelectorAll('#main textarea,#main input,#main select')) x.disabled=true; }
+
+async function save(){
+  if(!dirty||!cur) return;
+  if(!db||!curId){ status('Nur lokal (nicht gespeichert) – bitte exportieren'); return; }
+  if(readOnly){ dirty=false; status('Nur Lesezugriff – nicht gespeichert'); return; }
+  if(saving){ clearTimeout(saveTimer); saveTimer=setTimeout(save,800); return; }
+  saving=true; dirty=false; const id=curId;
+  cur.title=titleOf(cur);
+  try{ let n=0; if(base){ const sn=await db.doc('konzepte/'+id).get(); if(id!==curId) return; if(sn.exists){ const rd=sn.data(); n=applyRemote(rd.data||{}); } }
+    cur.title=titleOf(cur); const meta={title:cur.title, updatedAt:Date.now(), updatedBy:me||'', updatedName:myName(), v:1};
+    await db.doc('konzepte/'+id).set(Object.assign({},meta,{data:cur})); base=clone(cur); loadedAt=Date.now(); lastMeta=meta; showWho(meta); if(n) remoteArrived(n,meta); if(id===curId) status('Gespeichert '+new Date().toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'})); }
+  catch(e){ dirty=true; status('Speichern fehlgeschlagen – erneuter Versuch …'); clearTimeout(saveTimer); saveTimer=setTimeout(save,5000); }
+  finally{ saving=false; }
+}
+
+// Navigation
+function navItems(){
+  const out=chapters.map(c=>({v:'k:'+c.c,label:(c.c==='0'?'':c.c+' ')+c.x,ch:c}));
+  out.push({sep:true},{v:'F',label:'Funktionsträger'},{v:'GAP',label:'Gefahrenabwehrpläne'},{v:'ANL',label:'Anlagen'},{sep:true},{v:'HAZ',label:'Ausgelöste Gefährdungen'},{v:'RES',label:'Recherche & Maßnahmen (Claude)'},{v:'EXP',label:'Export / Konzept erstellen'});
+  return out;
+}
+function renderNav(){
+  const nav=$('#nav'); nav.replaceChildren();
+  for(const n of navItems()){
+    if(n.sep){ nav.append(el('div',{cls:'sep'})); continue; }
+    const b=el('button',{cls:view===n.v?'on':'', onclick:()=>{ go(n.v); }},[el('span',{text:n.label}), el('small',{'data-cnt':n.v})]);
+    nav.append(b);
+  }
+  renderNavCounts();
+}
+function renderNavCounts(){
+  if(!cur) return;
+  for(const c of chapters){
+    const qs=c.items.filter(i=>!['H2','note','std'].includes(i.t) && visible(i));
+    const n=qs.filter(answered).length; const s=document.querySelector('[data-cnt="k:'+c.c+'"]');
+    if(s) s.textContent=qs.length? n+'/'+qs.length : '';
+  }
+  const fc=document.querySelector('[data-cnt="F"]'); if(fc) fc.textContent=Object.values(cur.f).filter(v=>v&&v.name).length+'/'+D.F.length;
+  const gc=document.querySelector('[data-cnt="GAP"]'); if(gc) gc.textContent=Object.values(cur.g).filter(v=>v&&v.on).length+'/'+D.GAP.length;
+  const ac=document.querySelector('[data-cnt="ANL"]'); if(ac) ac.textContent=Object.values(cur.n).filter(v=>v&&v.on).length+'/'+D.ANL.length;
+  const rc=document.querySelector('[data-cnt="RES"]'); if(rc) rc.textContent=results.length||'';
+  const hc=document.querySelector('[data-cnt="HAZ"]'); if(hc) hc.textContent=activeLinks().length;
+}
+function go(v){ view=v; $('#nav').classList.remove('open'); renderNav(); render(); window.scrollTo(0,0); }
+
+// Eingabefelder
+function autosize(t){ t.style.height='auto'; t.style.height=Math.max(64,t.scrollHeight+2)+'px'; }
+function textArea(key, obj, ph){ const t=el('textarea',{placeholder:ph||''}); t.value=obj[key]||''; t.addEventListener('input',()=>{ obj[key]=t.value; autosize(t); changed(); }); requestAnimationFrame(()=>autosize(t)); return t; }
+
+function renderItem(it){
+  const d=depth(it); const code=el('span',{cls:'code',text:it.c});
+  let box;
+  if(it.t==='H2'){ return el('h3',{'data-c':it.c},[code,it.x]); }
+  if(it.t==='note'){ box=el('div',{cls:'q note'},[el('span',{text:it.x})]); }
+  else if(it.t==='cb'){
+    const inp=el('input',{type:'checkbox'}); inp.checked=checked(it.c);
+    inp.addEventListener('change',()=>{ cur.a[it.c]=inp.checked; updateVis(); changed(); });
+    box=el('div',{cls:'q'},[el('label',{cls:'cb'},[inp,el('span',{},[code,it.x])]), it.h?el('span',{cls:'hint',text:it.h}):null]);
+  } else if(it.t==='txt'){
+    box=el('div',{cls:'q'},[el('label',{cls:'lbl'},[code,it.x]), it.h?el('span',{cls:'hint',text:it.h}):null, textArea(it.c,cur.a)]);
+  } else if(it.t==='sel'){
+    const s=el('select',{'aria-label':it.x}); s.append(el('option',{value:'',text:'– bitte wählen –'})); it.opts.forEach(o=>s.append(el('option',{value:o,text:o}))); s.value=cur.a[it.c]||'';
+    s.addEventListener('change',()=>{ cur.a[it.c]=s.value; changed(); });
+    box=el('div',{cls:'q'},[el('label',{cls:'lbl'},[code,it.x]), it.h?el('span',{cls:'hint',text:it.h}):null, s]);
+  } else if(it.t==='num'){
+    const inp=el('input',{type:'number',inputmode:'numeric',min:'0'}); inp.value=cur.a[it.c]??'';
+    inp.addEventListener('input',()=>{ cur.a[it.c]=inp.value; changed(); });
+    box=el('div',{cls:'q'},[el('label',{cls:'lbl'},[code,it.x]), it.h?el('span',{cls:'hint',text:it.h}):null, inp]);
+  } else if(it.t==='std'){
+    const inp=el('input',{type:'checkbox'}); inp.checked=cur.a[it.c]!==false;
+    inp.addEventListener('change',()=>{ cur.a[it.c]=inp.checked; changed(); });
+    box=el('div',{cls:'q std'},[el('span',{cls:'lbl'},[code,it.x]), el('span',{cls:'hint',text:it.h||'Standardtext aus der Vorlage'}), el('label',{cls:'cb'},[inp,'Standardtext übernehmen']), textArea(it.c+'#t',cur.a,'Ergänzung oder Abweichung (optional)')]);
+  } else if(it.t==='tbl'){
+    if(!cur.tb[it.c]) cur.tb[it.c]=it.rows.map(r=>r.slice());
+    const wrap=el('div',{cls:'tbl'});
+    const draw=()=>{
+      const rows=cur.tb[it.c];
+      const tbl=el('table',{},[el('thead',{},el('tr',{},it.cols.map(c=>el('th',{text:c})).concat([el('th',{text:''})]))), el('tbody',{},rows.map((r,ri)=>el('tr',{},it.cols.map((_,ci)=>{ const i=el('input',{type:'text','aria-label':it.cols[ci]}); i.value=r[ci]||''; i.addEventListener('input',()=>{ r[ci]=i.value; changed(); }); return el('td',{},i); }).concat([el('td',{},el('button',{text:'✕','aria-label':'Zeile entfernen',onclick:()=>{ rows.splice(ri,1); changed(); draw(); }}))]))))]);
+      wrap.replaceChildren(tbl, el('div',{cls:'row'},el('button',{text:'+ Zeile',onclick:()=>{ rows.push(it.cols.map(()=>'')); changed(); draw(); }})));
+    };
+    draw();
+    box=el('div',{cls:'q'},[el('span',{cls:'lbl'},[code,it.x]), wrap]);
+  }
+  if(!box) return null;
+  box.dataset.c=it.c; box.dataset.d=d; return box;
+}
+function updateVis(){
+  document.querySelectorAll('#main [data-c]').forEach(n=>{ const it=byCode[n.dataset.c]; if(!it) return;
+    let vis=visible(it);
+    if(it.t==='H2'){ // Überschrift ausblenden, wenn ihr übergeordneter Haken fehlt
+      let p=null; for(const c in byCode){ if(byCode[c].t==='cb' && it.c.startsWith(c+'.') && (!p||c.length>p.length)) p=c; }
+      vis = !p || (checked(p) && visible(byCode[p]));
+    }
+    n.hidden=!vis; });
+  renderNavCounts();
+}
+
+// Ansichten
+function render(){
+  const m=$('#main'); m.replaceChildren();
+  if(!cur){ m.append(el('p',{cls:'muted',text:'Kein Konzept geöffnet. Lege mit „+ Neues Konzept“ eines an.'})); return; }
+  if(!db) m.append(el('div',{cls:'banner',text:'Online-Speichern ist in dieser Ansicht nicht verfügbar. Deine Eingaben bleiben nur bis zum Schließen der Seite erhalten – bitte unter „Export“ als JSON sichern.'}));
+  if(view.startsWith('k:')){
+    const c=chapters.find(x=>'k:'+x.c===view)||chapters[0];
+    m.append(el('h2',{text:(c.c==='0'?'':c.c+' ')+c.x}));
+    for(const it of c.items){ const n=renderItem(it); if(n) m.append(n); }
+    updateVis();
+    const idx=navItems().filter(n=>!n.sep).findIndex(n=>n.v===view); const all=navItems().filter(n=>!n.sep);
+    m.append(el('div',{cls:'pnav'},[idx>0?el('button',{text:'← '+all[idx-1].label,onclick:()=>go(all[idx-1].v)}):el('span'), idx<all.length-1?el('button',{cls:'pri',text:all[idx+1].label+' →',onclick:()=>go(all[idx+1].v)}):el('span')]));
+  } else if(view==='F'){
+    m.append(el('h2',{text:'Funktionsträger'}), el('p',{cls:'muted',text:'Name/Firma und Erreichbarkeit nur für die Funktionen eintragen, die es bei dieser Veranstaltung gibt.'}));
+    const tb=el('tbody');
+    for(const f of D.F){ const o=cur.f[f.c]||(cur.f[f.c]={});
+      const cell=k=>{ const i=el('input',{type:'text','aria-label':k}); i.value=o[k]||''; i.addEventListener('input',()=>{ o[k]=i.value; changed(); }); return el('td',{},i); };
+      tb.append(el('tr',{},[el('td',{},[el('span',{cls:'code',text:f.c}),f.x]), cell('name'), cell('kontakt'), cell('bem')])); }
+    m.append(el('div',{cls:'tbl'},el('table',{},[el('thead',{},el('tr',{},['Funktion','Name / Firma','Erreichbarkeit','Bemerkung'].map(t=>el('th',{text:t})))), tb])));
+  } else if(view==='GAP' || view==='ANL'){
+    const isG=view==='GAP'; const src=isG?D.GAP:D.ANL.map((x,i)=>({c:'A'+(i+1),x})); const store=isG?cur.g:cur.n;
+    m.append(el('h2',{text:isG?'Gefahrenabwehrpläne':'Anlagen'}), el('p',{cls:'muted',text:isG?'Haken setzen für die Pläne, die ins Konzept sollen. Anpassungen in das Textfeld.':'Haken setzen für die Anlagen, die beigefügt werden.'}));
+    for(const s of src){ const o=store[s.c]||(store[s.c]={}); const inp=el('input',{type:'checkbox'}); inp.checked=!!o.on;
+      const ta=textArea('txt',o,isG?'Abweichungen vom Standardablauf (optional)':'Bemerkung, z. B. Dateiname (optional)'); ta.hidden=!o.on;
+      inp.addEventListener('change',()=>{ o.on=inp.checked; ta.hidden=!inp.checked; if(inp.checked) autosize(ta); changed(); });
+      m.append(el('div',{cls:'q'},[el('label',{cls:'cb'},[inp,el('span',{},[el('span',{cls:'code',text:s.c}),s.x])]), ta])); }
+  } else if(view==='HAZ'){
+    m.append(el('h2',{text:'Ausgelöste Gefährdungen'}), el('p',{cls:'muted',text:'Aus den gesetzten Haken ergeben sich diese Gefährdungen für die Risikobeurteilung (Kapitel 10). Maßnahmen dazu stehen in der Maßnahmenbibliothek.'}));
+    const act=new Set(activeLinks());
+    const gen=D.LINKS.filter(l=>l.grp==='genre'), base=D.LINKS.filter(l=>l.grp!=='genre'), gOn=gen.filter(l=>act.has(l));
+    m.append(el('h3',{text:'Musikrichtung und Publikumsverhalten'}));
+    if(!gOn.length) m.append(el('p',{cls:'muted',text:'Noch keine Musikrichtung (2.1.2.1.x) oder kein Publikumsverhalten (3.2.6.x) angehakt.'}));
+    for(const l of gOn){ const kids=[el('span',{cls:'lbl',text:'✓ '+l.label})];
+      if(l.pub) kids.push(el('div',{cls:'muted',text:'Publikum: '+l.pub}));
+      kids.push(el('div',{text:'Gefährdungen: '+l.haz}));
+      if(l.mass&&l.mass.length) kids.push(el('div',{text:'Maßnahmen:'}), el('ul',{},l.mass.map(x=>el('li',{text:x}))));
+      m.append(el('div',{cls:'q haz'},kids)); }
+    if(D.SRC&&gOn.length) m.append(el('p',{cls:'muted'},['Quellen: ',...D.SRC.flatMap((q,i)=>[i?' · ':'',el('a',{href:q.url,target:'_blank',rel:'noopener',text:q.titel})])]));
+    m.append(el('h3',{text:'Gefährdungen aus dem übrigen Katalog'}));
+    for(const l of base){ const on=act.has(l); m.append(el('div',{cls:'q haz'+(on?'':' off')},[el('span',{cls:'lbl',text:(on?'✓ ':'○ ')+l.label}), el('span',{text:l.haz})])); }
+  } else if(view==='RES'){
+    m.append(el('h2',{text:'Recherche & Maßnahmen (Claude)'}),
+      el('p',{cls:'muted',text:'Claude liest die Eingaben dieses Konzepts, recherchiert die aktuelle Rechtslage für das gewählte Bundesland (VStättVO, MVStättVO-Novelle, DGUV, Landeserlasse) und legt die Ergebnisse hier ab: Rechtsgrundlagen mit Quelle und Stand, Maßnahmenkatalog und Konzeptentwurf.'}));
+    if(!cur.a['0.6']) m.append(el('div',{cls:'banner',text:'Bitte zuerst unter Stammdaten (0.6) das Bundesland wählen.'}));
+    const row=el('div',{cls:'row'});
+    const mk=(art,label)=>el('button',{cls:art==='alles'?'pri':'',text:label,disabled:!db,onclick:e=>request(art,e.target)});
+    row.append(mk('alles','Recherche + Maßnahmenkatalog + Konzept anfordern'), mk('recherche','Nur Rechtsrecherche'), mk('massnahmen','Nur Maßnahmenkatalog'));
+    m.append(row);
+    const open=requests.filter(r=>r.status!=='erledigt');
+    if(open.length) m.append(el('p',{cls:'muted',text:'Offene Anforderungen: '+open.map(r=>r.art+' ('+new Date(r.at).toLocaleString('de-DE')+', '+(r.status||'offen')+')').join(', ')}));
+    if(!results.length) m.append(el('p',{cls:'muted',text:'Noch keine Ergebnisse von Claude für dieses Konzept.'}));
+    for(const r of results.slice().sort((a,b)=>(a.reihenfolge||9)-(b.reihenfolge||9))){
+      const box=el('div',{cls:'q'},[el('span',{cls:'lbl',text:r.titel||r.id}), el('span',{cls:'hint',text:[r.typ,r.stand?('Stand '+r.stand):''].filter(Boolean).join(' · ')})]);
+      String(r.inhalt||'').split(/\n{2,}/).forEach(par=>{ const lines=par.split('\n');
+        if(lines.every(l=>/^\s*[-*] /.test(l))) box.append(el('ul',{},lines.map(l=>el('li',{text:l.replace(/^\s*[-*] /,'')}))));
+        else if(/^#{1,4} /.test(par)) box.append(el('h4',{text:par.replace(/^#+ /,''),style:'margin:12px 0 4px'}));
+        else box.append(el('p',{text:par,style:'white-space:pre-wrap;margin:6px 0'})); });
+      if(Array.isArray(r.quellen)&&r.quellen.length){ box.append(el('span',{cls:'lbl',text:'Quellen',style:'margin-top:8px'}));
+        box.append(el('ul',{},r.quellen.map(q=>{ const u=String(q.url||''); const t=String(q.titel||u); return el('li',{},u.startsWith('https://')?el('a',{href:u,target:'_blank',rel:'noopener',text:t}):t); }))); }
+      if(dl) box.append(el('div',{cls:'row'},el('button',{text:'Als Markdown speichern',onclick:()=>download((r.titel||'Ergebnis').replace(/[^\wäöüÄÖÜß -]+/g,'').trim().replace(/\s+/g,'_')+'.md','# '+(r.titel||'')+'\n\n'+(r.inhalt||'')+'\n'+((r.quellen||[]).map(q=>'- '+(q.titel||'')+' '+(q.url||'')).join('\n')))})));
+      m.append(box);
+    }
+    m.append(el('p',{cls:'muted',id:'expMsg'}));
+  } else if(view==='EXP'){
+    m.append(el('h2',{text:'Export / Konzept erstellen'}),
+      el('p',{text:'Claude liest die gespeicherten Eingaben direkt. Unter „Recherche & Maßnahmen“ kannst du Recherche, Maßnahmenkatalog und Konzept anfordern, oder du schreibst im Chat „Erstelle das Konzept „'+titleOf(cur)+'“ aus dem Assistenten“. Der Export hier dient als Sicherung.'}));
+    const md=toMarkdown(); const pre=el('pre',{text:md});
+    const row=el('div',{cls:'row'});
+    row.append(el('button',{text:'In Zwischenablage kopieren',onclick:async e=>{ try{ await navigator.clipboard.writeText(md); e.target.textContent='Kopiert ✓'; }catch(_){ e.target.textContent='Kopieren nicht möglich'; } }}));
+    if(dl){ row.append(el('button',{text:'Als Markdown speichern',onclick:()=>download(fname('md'),md)}), el('button',{text:'Als JSON sichern',onclick:()=>download(fname('json'),JSON.stringify({format:'sicherheitskonzept-assistent',v:1,data:cur},null,1))})); }
+    const fi=el('input',{type:'file',accept:'.json,application/json',hidden:true}); fi.addEventListener('change',()=>importFile(fi.files[0]));
+    row.append(el('button',{text:'JSON importieren (als neues Konzept)',onclick:()=>fi.click()}),fi);
+    m.append(row, el('p',{cls:'muted',id:'expMsg'}), pre);
+  }
+}
+function activeLinks(){ return D.LINKS.filter(l=>l.always || l.codes.some(c=>byCode[c] && checked(c) && visible(byCode[c]))); }
+
+// Export
+function fname(ext){ return (titleOf(cur).replace(/[^\wäöüÄÖÜß -]+/g,'').trim().replace(/\s+/g,'_')||'Konzept')+'_Eingaben.'+ext; }
+function toMarkdown(){
+  const L=['# Eingaben Sicherheitskonzept: '+titleOf(cur),'','Export aus dem Sicherheitskonzept-Assistenten, '+new Date().toLocaleString('de-DE')+'. Nicht angehakte Punkte entfallen, die Nummerierung behält Lücken.',''];
+  for(const c of chapters){
+    L.push('## '+(c.c==='0'?'':c.c+' ')+c.x,'');
+    for(const it of c.items){ if(!visible(it)) continue; const v=cur.a[it.c];
+      if(it.t==='H2') L.push('### '+it.c+' '+it.x);
+      else if(it.t==='cb'){ if(v===true) L.push('- [x] '+it.c+' '+it.x); }
+      else if(it.t==='txt'||it.t==='num'||it.t==='sel'){ if(v!=null && String(v).trim()) L.push('**'+it.c+' '+it.x+':** '+String(v).trim()); }
+      else if(it.t==='std'){ L.push('- '+it.c+' '+it.x+': '+(v===false?'entfällt':'Standardtext')); const t=cur.a[it.c+'#t']; if(t&&t.trim()) L.push('  Ergänzung: '+t.trim()); }
+      else if(it.t==='tbl'){ const rows=(cur.tb[it.c]||[]).filter(r=>r.some(x=>x)); if(rows.length){ L.push('**'+it.c+' '+it.x+'**','','| '+it.cols.join(' | ')+' |','|'+it.cols.map(()=>'---').join('|')+'|'); rows.forEach(r=>L.push('| '+it.cols.map((_,i)=>(r[i]||'').replace(/\|/g,'/')).join(' | ')+' |')); L.push(''); } }
+    }
+    L.push('');
+  }
+  const fs=D.F.filter(f=>cur.f[f.c]&&(cur.f[f.c].name||cur.f[f.c].kontakt||cur.f[f.c].bem));
+  L.push('## Funktionsträger','');
+  if(fs.length){ L.push('| Code | Funktion | Name / Firma | Erreichbarkeit | Bemerkung |','|---|---|---|---|---|'); fs.forEach(f=>{ const o=cur.f[f.c]; L.push('| '+[f.c,f.x,o.name||'',o.kontakt||'',o.bem||''].map(s=>String(s).replace(/\|/g,'/')).join(' | ')+' |'); }); } else L.push('(keine Angaben)');
+  L.push('','## Gefahrenabwehrpläne','');
+  D.GAP.forEach(g=>{ const o=cur.g[g.c]; if(o&&o.on){ L.push('- '+g.c+' '+g.x); if(o.txt&&o.txt.trim()) L.push('  Abweichung: '+o.txt.trim()); } });
+  L.push('','## Anlagen','');
+  D.ANL.forEach((x,i)=>{ const o=cur.n['A'+(i+1)]; if(o&&o.on) L.push('- '+x+(o.txt&&o.txt.trim()?' ('+o.txt.trim()+')':'')); });
+  L.push('','## Ausgelöste Gefährdungen','');
+  activeLinks().forEach(l=>{ L.push('- '+l.label+': '+l.haz); if(l.pub) L.push('  Publikum: '+l.pub); (l.mass||[]).forEach(x=>L.push('  - Maßnahme: '+x)); });
+  return L.join('\n');
+}
+let dl=true;
+async function download(filename,data){ const msg=$('#expMsg'); try{ const b=data instanceof Blob?data:new Blob([data],{type:/\.json$/.test(filename)?'application/json':'text/markdown'}); const a=document.createElement('a'); a.href=URL.createObjectURL(b); a.download=filename; document.body.append(a); a.click(); setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},1000); if(msg) msg.textContent='Datei „'+filename+'“ bereitgestellt.'; }catch(e){ if(msg) msg.textContent='Download abgebrochen oder nicht möglich.'; } }
+async function importFile(file){
+  const msg=$('#expMsg'); if(!file) return;
+  try{ const j=JSON.parse(await file.text()); const d=j&&j.data; if(!d||typeof d!=='object'||!d.a) throw 0;
+    const c=Object.assign(blank(),d); c.title=(titleOf(c)+' (Import)'); c.a['0.1']=c.title; await openNew(c); if(msg) msg.textContent='Importiert.'; }
+  catch(e){ if(msg) msg.textContent='Datei konnte nicht gelesen werden.'; }
+}
+
+async function request(art,btn){
+  if(!db||!curId) return; await flush();
+  const id='a'+Date.now().toString(36);
+  try{ await db.doc('konzepte/'+curId+'/anfragen/'+id).set({art, at:Date.now(), status:'offen', bundesland:cur.a['0.6']||''}); btn.textContent='Angefordert ✓'; }
+  catch(e){ btn.textContent='Fehlgeschlagen'; }
+}
+function subscribe(id){
+  if(unsubR) unsubR(); if(unsubQ) unsubQ(); results=[]; requests=[];
+  if(!db) return;
+  unsubR=db.collection('konzepte/'+id+'/ergebnisse').onSnapshot(s=>{ if(id!==curId) return; results=s.docs.map(d=>Object.assign({id:d.id},d.data())); renderNavCounts(); if(view==='RES') render(); },()=>{});
+  unsubQ=db.collection('konzepte/'+id+'/anfragen').onSnapshot(s=>{ if(id!==curId) return; requests=s.docs.map(d=>Object.assign({id:d.id},d.data())); if(view==='RES') render(); },()=>{});
+}
+// Konzepte verwalten
+function renderSel(){
+  const s=$('#sel'); s.replaceChildren();
+  const items=list.slice().sort((a,b)=>(b.updatedAt||0)-(a.updatedAt||0));
+  if(curId && !items.find(i=>i.id===curId)) items.unshift({id:curId,title:titleOf(cur)});
+  if(!items.length) s.append(el('option',{value:'',text:'– keine Konzepte –'}));
+  for(const i of items) s.append(el('option',{value:i.id,text:(i.id===curId?titleOf(cur):i.title)||'Unbenanntes Konzept'}));
+  s.value=curId||'';
+}
+async function flush(){ if(dirty){ clearTimeout(saveTimer); await save(); } }
+async function open(id){
+  await flush();
+  if(!db){ return; }
+  status('Lädt …');
+  try{ const snap=await db.doc('konzepte/'+id).get(); if(!snap.exists){ status('Konzept nicht gefunden'); return; }
+    const d=snap.data(); cur=Object.assign(blank(), JSON.parse(JSON.stringify(d.data||{}))); curId=id; base=clone(cur); loadedAt=Date.now(); dirty=false; showWho({updatedAt:d.updatedAt,updatedBy:d.updatedBy,updatedName:d.updatedName});
+    status('Geöffnet'); subscribe(id); renderSel(); renderNav(); render(); }
+  catch(e){ status('Laden fehlgeschlagen'); }
+}
+async function openNew(c){
+  await flush();
+  base=null; cur=c||blank(); curId='k'+rid(23); dirty=true; view='k:0'; subscribe(curId);
+  renderSel(); renderNav(); render(); await save(); renderSel();
+}
+$('#newBtn').addEventListener('click',()=>openNew());
+$('#sel').addEventListener('change',e=>{ if(e.target.value && e.target.value!==curId) open(e.target.value); });
+$('#menuBtn').addEventListener('click',()=>$('#nav').classList.toggle('open'));
+let delArm=null;
+$('#delBtn').addEventListener('click',async e=>{
+  if(!curId) return;
+  if(!delArm){ e.target.textContent='Wirklich löschen?'; delArm=setTimeout(()=>{ delArm=null; e.target.textContent='Löschen'; },4000); return; }
+  clearTimeout(delArm); delArm=null; e.target.textContent='Löschen';
+  const id=curId; clearTimeout(saveTimer); dirty=false;
+  if(db){ try{ await db.doc('konzepte/'+id).delete(); }catch(_){ status('Löschen fehlgeschlagen'); return; } }
+  list=list.filter(i=>i.id!==id); if(unsubR) unsubR(); if(unsubQ) unsubQ(); results=[]; requests=[]; cur=null; curId=null; status('Gelöscht');
+  if(list.length) open(list.slice().sort((a,b)=>(b.updatedAt||0)-(a.updatedAt||0))[0].id); else { renderSel(); renderNav(); render(); }
+});
+window.addEventListener('pagehide',()=>{ if(dirty) save(); });
+document.addEventListener('visibilitychange',()=>{ if(document.visibilityState==='hidden' && dirty) save(); });
+
+// Name und Teilen
+function myName(){ try{ return localStorage.getItem('sk_name')||''; }catch(_){ return ''; } }
+$('#nameIn').value=myName();
+$('#nameIn').addEventListener('change',e=>{ try{ localStorage.setItem('sk_name',e.target.value.trim()); }catch(_){} });
+$('#shareBtn').addEventListener('click',()=>{ const p=$('#sharePanel'); if(!p.hidden){ p.hidden=true; return; }
+  const baseUrl=location.href.split('#')[0]; p.replaceChildren();
+  const row=(label,url,hint)=>{ const inp=el('input',{value:url,readOnly:true,style:'width:100%'}); inp.addEventListener('focus',()=>inp.select());
+    const b=el('button',{text:'Kopieren',onclick:async()=>{ try{ await navigator.clipboard.writeText(url); b.textContent='Kopiert ✓'; }catch(_){ inp.select(); b.textContent='Mit Strg+C kopieren'; } }});
+    return el('div',{style:'margin:6px 0'},[el('strong',{text:label}),el('div',{cls:'muted',text:hint}),el('div',{cls:'row'},[inp,b])]); };
+  if(curId) p.append(row('Link zu diesem Konzept ('+titleOf(cur)+')', baseUrl+'#k='+curId, 'Wer diesen Link hat, kann das Konzept ohne Konto lesen und bearbeiten. Nur an vertrauenswürdige Personen schicken.'));
+  if(VID) p.append(row('Dein persönlicher Verzeichnis-Link', baseUrl+'#v='+VID, 'Öffnet alle deine Konzepte, z. B. auf Mac, Windows-Rechner oder iPad. Nicht weitergeben.'));
+  p.hidden=false; });
+
+// Start
+renderNav(); render();
+(async()=>{
+  db=fdb; status('Verbunden');
+  try{ me=localStorage.getItem('sk_dev')||''; if(!me){ me=rid(12); localStorage.setItem('sk_dev',me); } }catch(_){ me=rid(12); }
+  if(SINGLE){ $('#newBtn').hidden=true; $('#delBtn').hidden=true; }
+  let first=true;
+  db.collection('konzepte').onSnapshot(snap=>{
+    list=snap.docs.map(s=>{ const x=s.data(); return {id:s.id,title:x.title,updatedAt:x.updatedAt}; });
+    if(curId && base && !saving){ const ds=snap.docs.find(s=>s.id===curId); if(ds){ const x=ds.data(); if(x.updatedAt && x.updatedAt>loadedAt && x.updatedBy!==me){ loadedAt=x.updatedAt; const n=applyRemote(x.data||{}); remoteArrived(n,{updatedAt:x.updatedAt,updatedBy:x.updatedBy,updatedName:x.updatedName}); } } }
+    if(first && !snap.metadata?.fromCache){ first=false;
+      if(!curId){ if(SINGLE && !list.length){ status('Konzept nicht gefunden – Link prüfen'); renderSel(); render(); } else if(list.length) open(list.slice().sort((a,b)=>(b.updatedAt||0)-(a.updatedAt||0))[0].id); else { status('Noch keine Konzepte'); renderSel(); render(); } }
+    } else renderSel();
+    renderSel();
+  }, err=>{ status('Liste konnte nicht geladen werden'); console.error(err); });
+})();
+}
+</script>
+</body>
+</html>
