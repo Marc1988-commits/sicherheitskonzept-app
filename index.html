@@ -255,7 +255,13 @@ function go(v){ view=v; $('#nav').classList.remove('open'); renderNav(); render(
 
 // Eingabefelder
 function autosize(t){ t.style.height='auto'; t.style.height=Math.max(64,t.scrollHeight+2)+'px'; }
-function textArea(key, obj, ph){ const t=el('textarea',{placeholder:ph||''}); t.value=obj[key]||''; t.addEventListener('input',()=>{ obj[key]=t.value; autosize(t); changed(); }); requestAnimationFrame(()=>autosize(t)); return t; }
+function anlHint(t){ const toks=(t.value.match(/\[\[Anlage [A-Za-z0-9]+\]\]/g)||[]); let h=t._h;
+  if(!toks.length){ if(h) h.hidden=true; return; }
+  if(!h){ h=t._h=el('div',{cls:'hint'}); t.after(h); } h.hidden=false;
+  const show=()=>{ const N={}; try{ anlList().forEach(a=>N[a.c]=a);}catch(_){}
+    h.textContent='Verweise: '+[...new Set(toks)].map(x=>{ const c=x.slice(9,-2), a=N[c]; return a?'„siehe Anlage '+a.nr+'“ ('+a.title+')':x+' → ⚠ Anlage ohne Datei, im PDF als fehlend markiert'; }).join(' · '); };
+  if(typeof filesLoad==='function' && db && curId) filesLoad(false).then(show).catch(show); else show(); }
+function textArea(key, obj, ph){ const t=el('textarea',{placeholder:ph||''}); t.value=obj[key]||''; t.addEventListener('input',()=>{ obj[key]=t.value; autosize(t); changed(); anlHint(t); }); requestAnimationFrame(()=>{ autosize(t); anlHint(t); }); return t; }
 
 function renderItem(it){
   const d=depth(it); const code=el('span',{cls:'code',text:it.c});
@@ -421,14 +427,18 @@ const TB = JSON.parse(document.getElementById('textbausteine').textContent);
 function loadScript(src){ return new Promise((ok,err)=>{ if(document.querySelector('script[src="'+src+'"]')) return ok(); const s=document.createElement('script'); s.src=src; s.onload=ok; s.onerror=()=>err(new Error('Laden fehlgeschlagen: '+src)); document.head.appendChild(s); }); }
 async function dataUrl(u){ const r=await fetch(u); if(!r.ok) throw new Error('Bild fehlt: '+u); const b=await r.blob(); return await new Promise(ok=>{ const f=new FileReader(); f.onload=()=>ok(f.result); f.readAsDataURL(b); }); }
 const ORANGE='#E07400';
+let ANLNUM={}, ANLLINK=false;
 const FIRMA={firma:'KJH Beratung GmbH',str:'Biedenkamp 16',ort:'21509 Glinde',tel:'+49 (0) 40 / 710 0815 0',fax:'+49 (0) 40 / 711 4362 2',mail:'info@sing-konzept-beratung.de',web:'www.sing-konzept-beratung.de'};
 function pdfLayout(){ try{ return localStorage.getItem('sk_pdflayout')||'rand'; }catch(_){ return 'rand'; } }
 function setPdfLayout(v){ try{ localStorage.setItem('sk_pdflayout',v); }catch(_){} }
 function runs(s){ // Text mit **fett**, Prüfvermerken und Platzhaltern in pdfmake-Läufe
   s=String(s||'').replace(/\r/g,'');
-  const out=[]; const re=/(\*\*[^*]+\*\*|⚠\s*PRÜFEN:?|⚠|✚\s*(?:NEU|KORR)\s*\d\d\.\d\d\.\d{4}(?:\s*\([^)]*\))?:?|\[[^\]\n]{2,60}\])/g; let i=0,m;
+  const out=[]; const re=/(\[\[Anlage [A-Za-z0-9]+\]\]|\*\*[^*]+\*\*|⚠\s*PRÜFEN:?|⚠|✚\s*(?:NEU|KORR)\s*\d\d\.\d\d\.\d{4}(?:\s*\([^)]*\))?:?|\[[^\]\n]{2,60}\])/g; let i=0,m;
   while((m=re.exec(s))){ if(m.index>i) out.push(s.slice(i,m.index)); const t=m[0];
-    if(t.startsWith('**')) out.push({text:t.slice(2,-2),bold:true});
+    if(t.startsWith('[[Anlage ')){ const c=t.slice(9,-2), n=ANLNUM[c];
+      if(n) out.push(ANLLINK?{text:'siehe Anlage '+n,linkToDestination:'anl_'+c,color:'#1a5fb4'}:{text:'siehe Anlage '+n});
+      else out.push({text:'siehe Anlage [fehlt: ohne Datei]',bold:true,color:ORANGE}); }
+    else if(t.startsWith('**')) out.push({text:t.slice(2,-2),bold:true});
     else if(t.startsWith('⚠')) out.push({text:/:$/.test(t)?'PRÜFEN: ':(/PRÜFEN/.test(t)?'PRÜFEN':'PRÜFEN: '),bold:true,color:ORANGE});
     else if(t.startsWith('✚')) out.push({text:t.replace('✚','').trim().replace(/:$/,'')+': ',color:ORANGE,fontSize:8});
     else out.push({text:t,background:'#FFF2CC'});
@@ -470,6 +480,7 @@ function pdfDialog(btn){
 }
 async function exportPdf(btn,P){
   if(!P){ if(window.__pdfTest) P=window.__pdfParts||{k:true,g:true,p:true,a:true,f:true}; else { if(!cur){ alert('Bitte zuerst ein Konzept öffnen.'); return; } pdfDialog(btn); return; } }
+  try{ await filesLoad(true); }catch(_){} ANLNUM={}; try{ anlList().forEach(a=>ANLNUM[a.c]=a.nr); }catch(_){} ANLLINK=!!P.a;
   const partName=P.k?'Sicherheitskonzept':[P.g&&'Gefährdungsbeurteilung',P.p&&'Gefahrenabwehrpläne',(P.a||P.f)&&'Anlagen'].filter(Boolean).join(' und ').replace(/ und (?=.* und )/g,', ');
   if(!cur){ alert('Bitte zuerst ein Konzept öffnen.'); return; }
   const old=btn?btn.textContent:''; if(btn){ btn.disabled=true; btn.textContent='PDF wird erstellt …'; }
@@ -535,7 +546,7 @@ async function exportPdf(btn,P){
     let anl=[]; if(P.a||P.f){ try{ await filesLoad(true); }catch(_){} anl=anlList(); }
     const fsel=P.f?anl.flatMap(a=>a.files):[];
     if(P.a&&anl.length){ const blk=[];
-      for(const a of anl){ const st=[{text:[{text:'Anlage '+a.nr+': ',bold:true},{text:a.title,bold:true}]}];
+      for(const a of anl){ const st=[{text:[{text:'Anlage '+a.nr+': ',bold:true},{text:a.title,bold:true}],id:'anl_'+a.c}];
         if(a.txt) st.push({text:runs(a.txt),fontSize:9,color:'#555'});
         a.files.forEach((f,i)=>{ const sub=a.files.length>1?a.nr+'.'+(i+1)+' ':'';
           if(f.type==='link') st.push({columns:[{width:'*',stack:[{text:sub+(f.label||'Plan (Link)'),fontSize:9},{text:f.url,link:f.url,color:'#1a5fb4',fontSize:8},{text:'Abruf über den Link oder QR-Code',fontSize:7.5,color:'#666'}]},{width:64,qr:f.url,fit:64}],margin:[10,3,0,3],unbreakable:true});
@@ -848,7 +859,7 @@ async function addLink(onDone){ const url=(prompt('Freigabe-Link zum Plan (z. B.
   try{ await api('PATCH','konzepte/'+curId+'/dateien/'+fid,{fields:encFields(meta)}); files.push(Object.assign({id:fid},meta)); return fid; }
   catch(e){ alert('Speichern fehlgeschlagen: '+e.message); return null; } }
 function renderAnlagen(m){
-  m.append(el('h2',{text:'Anlagen'}), el('p',{cls:'muted',text:'Anlage anhaken, dann direkt in der Zeile Datei (PDF, JPG, PNG, bis 15 MB) hochladen oder einen Link (z. B. Cloudplan) eintragen. Im PDF-Export entsteht daraus das Anlagenverzeichnis; Dateien werden hinten angefügt, Links erscheinen mit QR-Code. Anlagen ohne Datei oder Link werden weggelassen, die Nummern laufen lückenlos.'}));
+  m.append(el('h2',{text:'Anlagen'}), el('p',{cls:'muted',text:'Anlage anhaken, dann direkt in der Zeile Datei (PDF, JPG, PNG, bis 15 MB) hochladen oder einen Link (z. B. Cloudplan) eintragen. Im PDF-Export entsteht daraus das Anlagenverzeichnis; Dateien werden hinten angefügt, Links erscheinen mit QR-Code. Anlagen ohne Datei oder Link werden weggelassen, die Nummern laufen lückenlos. Mit „Verweis kopieren“ fügst du in einen beliebigen Text einen Platzhalter ein, der im PDF als „siehe Anlage n“ mit der aktuellen Nummer erscheint.'}));
   const online=!!(db&&curId); const list=el('div'); m.append(list);
   const addRow=el('div',{cls:'row'},[el('button',{text:'+ Eigene Anlage',disabled:readOnly,onclick:()=>{ const t=(prompt('Titel der Anlage:')||'').trim(); if(!t) return; cur.n['X'+rid(8)]={on:true,title:t}; changed(); draw(); }})]);
   m.append(addRow);
@@ -875,6 +886,8 @@ function renderAnlagen(m){
           try{ await fileUpload(L,t=>{ st.textContent=t; }); }catch(e){ alert('Hochladen fehlgeschlagen: '+e.message); }
           assign(files.filter(f=>!before.has(f.id)).map(f=>f.id)); st.textContent=''; });
         box.append(el('div',{cls:'row'},[el('button',{text:'+ Datei',disabled:readOnly||!online,onclick:()=>fi.click()}), el('button',{text:'+ Link',disabled:readOnly||!online,onclick:async()=>assign([await addLink()])}),
+          el('button',{text:'Verweis kopieren',title:'Kopiert einen Platzhalter, der im Text als „siehe Anlage n“ erscheint',onclick:async e=>{ const tok='[[Anlage '+a.c+']]'; let ok=false; try{ await navigator.clipboard.writeText(tok); ok=true; }catch(_){}
+            const b=e.currentTarget; b.textContent=ok?'Kopiert ✓ – im Text einfügen':'Platzhalter: '+tok; setTimeout(()=>{ b.textContent='Verweis kopieren'; },ok?4000:15000); }}),
           a.custom?el('button',{text:'Anlage löschen',disabled:readOnly||fs.length>0,title:fs.length?'Erst die Dateien entfernen':'',onclick:()=>{ if(confirm('Anlage löschen?')){ delete cur.n[a.c]; changed(); draw(); } }}):null, st]), fi, textArea('txt',o,'Bemerkung, z. B. „liegt separat vor“ (optional)'));
       }
       list.append(box); }
