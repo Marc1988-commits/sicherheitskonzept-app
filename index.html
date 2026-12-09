@@ -69,7 +69,7 @@ pre{white-space:pre-wrap;background:var(--panel);border:1px solid var(--line);bo
 <header>
 <button id="menuBtn" aria-label="Kapitel anzeigen">☰</button>
 <img class="logo" src="logo.png" alt="Sing Konzept + Beratung (KJH Beratung GmbH)">
-<h1>Sicherheitskonzept-Assistent</h1>
+<h1>Sicherheitskonzept-APP</h1>
 <select id="sel" aria-label="Konzept wählen"></select>
 <button id="newBtn" class="pri">+ Neues Konzept</button>
 <button id="delBtn" class="danger">Löschen</button>
@@ -372,7 +372,7 @@ function activeLinks(){ return D.LINKS.filter(l=>l.always || l.codes.some(c=>byC
 // Export
 function fname(ext){ return (titleOf(cur).replace(/[^\wäöüÄÖÜß -]+/g,'').trim().replace(/\s+/g,'_')||'Konzept')+'_Eingaben.'+ext; }
 function toMarkdown(){
-  const L=['![Sing Konzept + Beratung – KJH Beratung GmbH](https://marc1988-commits.github.io/sicherheitskonzept-app/logo_gross.png)','','# Eingaben Sicherheitskonzept: '+titleOf(cur),'','Erstellt von KJH Beratung GmbH · Sing Konzept + Beratung','','Export aus dem Sicherheitskonzept-Assistenten, '+new Date().toLocaleString('de-DE')+'. Nicht angehakte Punkte entfallen, die Nummerierung behält Lücken.',''];
+  const L=['![Sing Konzept + Beratung – KJH Beratung GmbH](https://marc1988-commits.github.io/sicherheitskonzept-app/logo_gross.png)','','# Eingaben Sicherheitskonzept: '+titleOf(cur),'','Erstellt von KJH Beratung GmbH · Sing Konzept + Beratung','','Export aus dem Sicherheitskonzept-APP, '+new Date().toLocaleString('de-DE')+'. Nicht angehakte Punkte entfallen, die Nummerierung behält Lücken.',''];
   for(const c of chapters){
     L.push('## '+(c.c==='0'?'':c.c+' ')+c.x,'');
     for(const it of c.items){ if(!visible(it)) continue; const v=cur.a[it.c];
@@ -483,7 +483,7 @@ async function exportPdf(btn){
     if(an.length) C.push({text:'Anlagen',style:'h1',tocItem:true,margin:[0,24,0,8]},{ol:an.map(([x,o])=>x+(o.txt&&o.txt.trim()?' ('+o.txt.trim()+')':''))});
     const fH=121.6;
     const dd={pageSize:'A4',pageMargins:[57,124,42,fH+24],
-      info:{title:'Sicherheitskonzept '+title,author:'KJH Beratung GmbH',creator:'Sicherheitskonzept-Assistent'},
+      info:{title:'Sicherheitskonzept '+title,author:'KJH Beratung GmbH',creator:'Sicherheitskonzept-APP'},
       images:{kopf,fuss},
       background:()=>[{image:'kopf',width:595.28,absolutePosition:{x:0,y:0}},{image:'fuss',width:595.28,absolutePosition:{x:0,y:841.89-fH}}],
       footer:(p,n)=>p===1?null:{columns:[{text:'Sicherheitskonzept '+title+' · Stand: '+standKurz,fontSize:7.5,color:'#666'},{text:'Seite '+p+' von '+n,alignment:'right',fontSize:7.5,color:'#666',width:80}],margin:[57,4,42,0]},
