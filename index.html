@@ -83,6 +83,7 @@ pre{white-space:pre-wrap;background:var(--panel);border:1px solid var(--line);bo
 <h1>Sicherheitskonzept-APP</h1>
 <select id="sel" aria-label="Konzept wählen"></select>
 <button id="newBtn" class="pri">+ Neues Konzept</button>
+<button id="newGbuBtn" title="Nur eine Gefährdungsbeurteilung erstellen, ohne vollständiges Sicherheitskonzept">+ Neue GBU</button>
 <button id="delBtn" class="danger">Löschen</button>
 <span id="status" aria-live="polite">Lädt …</span>
 <span id="who" class="muted"></span>
@@ -133,7 +134,7 @@ const fdb = {
   doc: p => ({
     get: async()=>{ const d=await api('GET',p); const data=d?decDoc(d):null; return snapOf(p.split('/').pop(), data&&data.del?null:data); },
     set: async v=>{ await api('PATCH',p,{fields:encFields(v)});
-      const s=p.split('/'); if(s.length===2&&s[0]==='konzepte'){ await verzPut(s[1],{title:v.title||'',updatedAt:v.updatedAt||Date.now()}); } },
+      const s=p.split('/'); if(s.length===2&&s[0]==='konzepte'){ await verzPut(s[1],{title:v.title||'',updatedAt:v.updatedAt||Date.now(),typ:(v.data&&v.data.typ)||undefined}); } },
     delete: async()=>{ const s=p.split('/'); if(s.length===2&&s[0]==='konzepte'){ await api('PATCH',p,{fields:{del:{booleanValue:true}}},'&updateMask.fieldPaths=del'); await verzPut(s[1],null); } }
   }),
   collection: p => ({ onSnapshot:(cb,err)=>{ let stop=false, t=null;
@@ -141,7 +142,7 @@ const fdb = {
       try{ let docs=[];
         if(p==='konzepte'){ const ids=SINGLE?[SINGLE]:Object.keys((await verzGet()).items);
           for(const id of ids){ if(id===curId||SINGLE){ const d=await api('GET','konzepte/'+id); const x=d?decDoc(d):null; if(x&&!x.del) docs.push(snapOf(id,x)); }
-            else { const m=verzCache.items[id]; docs.push(snapOf(id,{title:m.title,updatedAt:m.updatedAt})); } } }
+            else { const m=verzCache.items[id]; docs.push(snapOf(id,{title:m.title,updatedAt:m.updatedAt,typ:m.typ})); } } }
         else { const r=await api('GET',p,null,'&pageSize=300'); docs=((r&&r.documents)||[]).map(d=>snapOf(d.name.split('/').pop(),decDoc(d))); }
         if(!stop) cb({docs,metadata:{fromCache:false}}); }
       catch(e){ if(err) err(e); }
@@ -171,7 +172,9 @@ const checked = c => !!(cur && cur.a[c]===true);
 const visible = it => { let p=it.p; while(p){ if(!checked(p)) return false; p=byCode[p]&&byCode[p].p; } return true; };
 const answered = it => { const v=cur.a[it.c]; if(it.t==='cb') return v===true; if(it.t==='std') return true; if(it.t==='tbl') return !!(cur.tb[it.c]&&cur.tb[it.c].some(r=>r.some(x=>x))); return v!=null && String(v).trim()!==''; };
 
-function titleOf(c){ return (c && (c.a['0.1']||c.title)) || 'Unbenanntes Konzept'; }
+function titleOf(c){ return (c && (c.a['0.1']||c.title)) || (c&&c.typ==='gbu'?'Unbenannte GBU':'Unbenanntes Konzept'); }
+const isGbu=()=>!!(cur&&cur.typ==='gbu');
+const gbuTxt=x=>isGbu()?String(x).replace(/ des Konzepts/g,' der Gefährdungsbeurteilung'):x;
 
 function changed(){
   if(!cur) return;
@@ -181,11 +184,11 @@ function changed(){
 }
 // Gemeinsames Bearbeiten: Änderungen feldweise zusammenführen
 const clone=x=>x==null?x:JSON.parse(JSON.stringify(x));
-function leaves(d){ const L={}; if(!d) return L; L['title']=d.title;
+function leaves(d){ const L={}; if(!d) return L; L['title']=d.title; L['typ']=d.typ;
   for(const sec of ['a','tb']) for(const k in (d[sec]||{})) L[sec+'\u0001'+k]=d[sec][k];
   for(const sec of ['f','g','n','r']) for(const k in (d[sec]||{})) for(const f in (d[sec][k]||{})) L[sec+'\u0001'+k+'\u0001'+f]=d[sec][k][f];
   return L; }
-function setLeaf(key,val){ if(key==='title'){ cur.title=val; return; } const [sec,k,f]=key.split('\u0001'); cur[sec]=cur[sec]||{};
+function setLeaf(key,val){ if(key==='title'){ cur.title=val; return; } if(key==='typ'){ if(val===undefined) delete cur.typ; else cur.typ=val; return; } const [sec,k,f]=key.split('\u0001'); cur[sec]=cur[sec]||{};
   if(f!==undefined){ const o=cur[sec][k]||(cur[sec][k]={}); if(val===undefined) delete o[f]; else o[f]=val; return; }
   if(val===undefined){ delete cur[sec][k]; return; }
   const old=cur[sec][k]; if(Array.isArray(old)&&Array.isArray(val)){ old.length=0; old.push(...clone(val)); } else cur[sec][k]=clone(val); }
@@ -205,7 +208,7 @@ async function showWho(meta){ lastMeta=meta||lastMeta; const w=$('#who'); if(!w)
   if(!lastMeta||!lastMeta.updatedAt) return; const t=new Date(lastMeta.updatedAt).toLocaleString('de-DE',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'});
   let name=''; if(lastMeta.updatedBy===me) name='dir'; else if(lastMeta.updatedName) name=lastMeta.updatedName;
   w.textContent='Zuletzt geändert '+t+(name?' von '+name:''); }
-function applyReadOnly(){ $('#roBanner').hidden=!readOnly; $('#newBtn').hidden=readOnly; $('#delBtn').hidden=readOnly;
+function applyReadOnly(){ $('#roBanner').hidden=!readOnly; $('#newBtn').hidden=readOnly; $('#newGbuBtn').hidden=readOnly; $('#delBtn').hidden=readOnly;
   if(readOnly) for(const x of document.querySelectorAll('#main textarea,#main input,#main select')) x.disabled=true; }
 
 async function save(){
@@ -223,13 +226,16 @@ async function save(){
 }
 
 // Navigation
+const GBU_VIEWS=['k:0','MERK','GB','ANL','EXP'];
+function fixView(){ if(!cur) return; if(isGbu()){ if(!GBU_VIEWS.includes(view)) view='k:0'; } else if(view==='MERK') view='k:0'; }
 function navItems(){
+  if(isGbu()) return [{v:'k:0',label:'Stammdaten'},{v:'MERK',label:'Merkmale der Veranstaltung'},{v:'GB',label:'Gefährdungsbeurteilung'},{v:'ANL',label:'Anlagen'},{sep:true},{v:'EXP',label:'Export / PDF'}];
   const out=chapters.map(c=>({v:'k:'+c.c,label:(c.c==='0'?'':c.c+' ')+c.x,ch:c}));
   out.push({sep:true},{v:'F',label:'Funktionsträger'},{v:'GB',label:'Gefährdungsbeurteilung'},{v:'GAP',label:'Gefahrenabwehrpläne'},{v:'ANL',label:'Anlagen'},{sep:true},{v:'HAZ',label:'Ausgelöste Gefährdungen'},{v:'RES',label:'Recherche & Maßnahmen (Claude)'},{v:'EXP',label:'Export / Konzept erstellen'});
   return out;
 }
 function renderNav(){
-  const nav=$('#nav'); nav.replaceChildren();
+  fixView(); const nav=$('#nav'); nav.replaceChildren();
   for(const n of navItems()){
     if(n.sep){ nav.append(el('div',{cls:'sep'})); continue; }
     const b=el('button',{cls:view===n.v?'on':'', onclick:()=>{ go(n.v); }},[el('span',{text:n.label}), el('small',{'data-cnt':n.v})]);
@@ -249,6 +255,7 @@ function renderNavCounts(){
   const bc=document.querySelector('[data-cnt="GB"]'); if(bc) bc.textContent=gbRows(false).length;
   const ac=document.querySelector('[data-cnt="ANL"]'); if(ac) ac.textContent=Object.values(cur.n).filter(v=>v&&v.on).length||'';
   const rc=document.querySelector('[data-cnt="RES"]'); if(rc) rc.textContent=results.length||'';
+  const mc=document.querySelector('[data-cnt="MERK"]'); if(mc){ const t=gbTriggers(); mc.textContent=t.filter(it=>checked(it.c)&&visible(it)).length+'/'+t.length; }
   const hc=document.querySelector('[data-cnt="HAZ"]'); if(hc) hc.textContent=activeLinks().length;
 }
 function go(v){ view=v; $('#nav').classList.remove('open'); renderNav(); render(); window.scrollTo(0,0); }
@@ -264,6 +271,7 @@ function anlHint(t){ const toks=(t.value.match(/\[\[Anlage [A-Za-z0-9]+\]\]/g)||
 function textArea(key, obj, ph){ const t=el('textarea',{placeholder:ph||''}); t.value=obj[key]||''; t.addEventListener('input',()=>{ obj[key]=t.value; autosize(t); changed(); anlHint(t); }); requestAnimationFrame(()=>{ autosize(t); anlHint(t); }); return t; }
 
 function renderItem(it){
+  if(isGbu() && it.c.split('.')[0]==='0') it=Object.assign({},it,{x:gbuTxt(it.x)});
   const d=depth(it); const code=el('span',{cls:'code',text:it.c});
   let box;
   if(it.t==='H2'){ return el('h3',{'data-c':it.c},[code,it.x]); }
@@ -313,7 +321,7 @@ function updateVis(){
 
 // Ansichten
 function render(){
-  const m=$('#main'); m.replaceChildren();
+  fixView(); const m=$('#main'); m.replaceChildren();
   if(!cur){ m.append(el('p',{cls:'muted',text:'Kein Konzept geöffnet. Lege mit „+ Neues Konzept“ eines an.'})); return; }
   if(!db) m.append(el('div',{cls:'banner',text:'Online-Speichern ist in dieser Ansicht nicht verfügbar. Deine Eingaben bleiben nur bis zum Schließen der Seite erhalten – bitte unter „Export“ als JSON sichern.'}));
   if(view.startsWith('k:')){
@@ -321,8 +329,7 @@ function render(){
     m.append(el('h2',{text:(c.c==='0'?'':c.c+' ')+c.x}));
     for(const it of c.items){ const n=renderItem(it); if(n) m.append(n); }
     updateVis();
-    const idx=navItems().filter(n=>!n.sep).findIndex(n=>n.v===view); const all=navItems().filter(n=>!n.sep);
-    m.append(el('div',{cls:'pnav'},[idx>0?el('button',{text:'← '+all[idx-1].label,onclick:()=>go(all[idx-1].v)}):el('span'), idx<all.length-1?el('button',{cls:'pri',text:all[idx+1].label+' →',onclick:()=>go(all[idx+1].v)}):el('span')]));
+    navButtons(m);
   } else if(view==='F'){
     m.append(el('h2',{text:'Funktionsträger'}), el('p',{cls:'muted',text:'Name/Firma und Erreichbarkeit nur für die Funktionen eintragen, die es bei dieser Veranstaltung gibt.'}));
     const tb=el('tbody');
@@ -330,7 +337,8 @@ function render(){
       const cell=k=>{ const i=el('input',{type:'text','aria-label':k}); i.value=o[k]||''; i.addEventListener('input',()=>{ o[k]=i.value; changed(); }); return el('td',{},i); };
       tb.append(el('tr',{},[el('td',{},[el('span',{cls:'code',text:f.c}),f.x]), cell('name'), cell('kontakt')])); }
     m.append(el('div',{cls:'tbl'},el('table',{},[el('thead',{},el('tr',{},['Funktion','Name / Firma','Erreichbarkeit'].map(t=>el('th',{text:t})))), tb])));
-  } else if(view==='GB'){ renderGB(m);
+  } else if(view==='MERK'){ renderMerkmale(m); navButtons(m);
+  } else if(view==='GB'){ renderGB(m); if(isGbu()) navButtons(m);
   } else if(view==='ANL'){ renderAnlagen(m);
   } else if(view==='GAP' || view==='ANL'){
     const isG=view==='GAP'; const src=isG?D.GAP:D.ANL.map((x,i)=>({c:'A'+(i+1),x})); const store=isG?cur.g:cur.n;
@@ -380,6 +388,17 @@ function render(){
       m.append(box);
     }
     m.append(el('p',{cls:'muted',id:'expMsg'}));
+  } else if(view==='EXP' && isGbu()){
+    m.append(el('h2',{text:'Export / PDF'}),
+      el('p',{text:'Das PDF enthält Deckblatt, Angaben zur Veranstaltung, die Risikobeurteilung mit allen aufgenommenen Gefährdungen und ein Freigabefeld zum Unterschreiben. Angehängte Anlagen können mit ins PDF.'}));
+    const row=el('div',{cls:'row'});
+    row.append(el('button',{cls:'pri',text:'Als PDF exportieren …',onclick:e=>exportPdf(e.currentTarget)}));
+    if(dl) row.append(el('button',{text:'Als JSON sichern',onclick:()=>download(fname('json'),JSON.stringify({format:'sicherheitskonzept-assistent',v:1,data:cur},null,1))}));
+    m.append(row, el('p',{cls:'muted',id:'expMsg'}));
+    if(!readOnly){ m.append(el('h3',{text:'Doch ein vollständiges Sicherheitskonzept?'}),
+      el('p',{cls:'muted',text:'Die GBU lässt sich zu einem vollständigen Sicherheitskonzept erweitern. Alle Eingaben bleiben erhalten, die Haken unter „Merkmale“ sind dann schon im Fragenkatalog gesetzt.'}));
+      let arm=null; const b=el('button',{text:'Zum Sicherheitskonzept erweitern',onclick:()=>{ if(!arm){ b.textContent='Wirklich erweitern?'; arm=setTimeout(()=>{ arm=null; b.textContent='Zum Sicherheitskonzept erweitern'; },4000); return; }
+        clearTimeout(arm); delete cur.typ; changed(); renderSel(); go('k:0'); }}); m.append(el('div',{cls:'row'},b)); }
   } else if(view==='EXP'){
     m.append(el('h2',{text:'Export / Konzept erstellen'}),
       el('p',{text:'Claude liest die gespeicherten Eingaben direkt. Unter „Recherche & Maßnahmen“ kannst du Recherche, Maßnahmenkatalog und Konzept anfordern, oder du schreibst im Chat „Erstelle das Konzept „'+titleOf(cur)+'“ aus der Sicherheitskonzept-APP“. Der Export hier dient als Sicherung.'}));
@@ -393,6 +412,8 @@ function render(){
     m.append(row, el('p',{cls:'muted',id:'expMsg'}), pre);
   }
 }
+function navButtons(m){ const all=navItems().filter(n=>!n.sep); const idx=all.findIndex(n=>n.v===view);
+  m.append(el('div',{cls:'pnav'},[idx>0?el('button',{text:'← '+all[idx-1].label,onclick:()=>go(all[idx-1].v)}):el('span'), idx<all.length-1?el('button',{cls:'pri',text:all[idx+1].label+' →',onclick:()=>go(all[idx+1].v)}):el('span')])); }
 function activeLinks(){ return D.LINKS.filter(l=>l.always || l.codes.some(c=>byCode[c] && checked(c) && visible(byCode[c]))); }
 
 // Export
@@ -465,10 +486,13 @@ function shortUrl(u){ // lange Links (z. B. Cloudplan) kürzen, damit sie nicht 
   u=String(u||''); const m=u.match(/^https?:\/\/([^/?#]+)([^?#]*)/); if(!m) return u.slice(0,70); const p=m[2].length>30?m[2].slice(0,30)+'…':m[2]; return m[1]+p+(u.length>m[0].length?' …':''); }
 function lab(it){ return it.c+' '+String(it.x||'').trim().replace(/^…\s*/,''); }
 const PARTS=[['k','Sicherheitskonzept (Stammdaten, Kapitel 1–10, Funktionsträger)'],['g','Gefährdungsbeurteilung (Risikobeurteilung)'],['p','Gefahrenabwehrpläne'],['a','Anlagenverzeichnis'],['f','Angehängte Pläne und Dateien (hinten angefügt)']];
-function pdfParts(){ try{ const v=JSON.parse(localStorage.getItem('sk_pdfparts')); if(v&&PARTS.some(([k])=>v[k])) return v; }catch(_){} return {k:true,g:true,p:true,a:true,f:true}; }
+const GBU_PARTS=['g','a','f'];
+function partsFor(){ return isGbu()?PARTS.filter(([k])=>GBU_PARTS.includes(k)):PARTS; }
+function pdfKey(){ return isGbu()?'sk_pdfparts_gbu':'sk_pdfparts'; }
+function pdfParts(){ try{ const v=JSON.parse(localStorage.getItem(pdfKey())); if(v&&partsFor().some(([k])=>v[k])) return v; }catch(_){} return {k:true,g:true,p:true,a:true,f:true}; }
 function pdfDialog(btn){
   let dlg=document.getElementById('pdfDlg'); if(dlg) dlg.remove();
-  const P=pdfParts(); const boxes={};
+  const P=pdfParts(); const boxes={}; const PARTS=partsFor();
   const ls=el('select',{'aria-label':'PDF-Layout'}); [['rand','Layout „Rand“ (Standard)'],['brief','KJH-Briefpapier']].forEach(([v,t])=>ls.append(el('option',{value:v,text:t}))); ls.value=pdfLayout();
   const go=el('button',{cls:'pri',text:'PDF erstellen'}); const msg=el('p',{cls:'muted'});
   const upd=()=>{ const any=PARTS.some(([k])=>boxes[k].checked); go.disabled=!any; msg.textContent=any?'':'Bitte mindestens einen Teil wählen.'; };
@@ -477,13 +501,14 @@ function pdfDialog(btn){
     el('div',{cls:'row'},[el('button',{text:'Alles auswählen',onclick:()=>{ PARTS.forEach(([k])=>boxes[k].checked=true); upd(); }})]),
     el('label',{cls:'lbl',text:'Layout'}), ls, msg,
     el('div',{cls:'row'},[el('button',{text:'Abbrechen',onclick:()=>dlg.close()}), go])]);
-  go.addEventListener('click',()=>{ const sel={}; PARTS.forEach(([k])=>sel[k]=boxes[k].checked); try{ localStorage.setItem('sk_pdfparts',JSON.stringify(sel)); }catch(_){} setPdfLayout(ls.value); dlg.close(); exportPdf(btn,sel); });
+  go.addEventListener('click',()=>{ const sel={}; PARTS.forEach(([k])=>sel[k]=boxes[k].checked); try{ localStorage.setItem(pdfKey(),JSON.stringify(sel)); }catch(_){} setPdfLayout(ls.value); dlg.close(); exportPdf(btn,sel); });
   document.body.append(dlg); upd(); dlg.showModal();
 }
 async function exportPdf(btn,P){
   if(!P){ if(window.__pdfTest) P=window.__pdfParts||{k:true,g:true,p:true,a:true,f:true}; else { if(!cur){ alert('Bitte zuerst ein Konzept öffnen.'); return; } pdfDialog(btn); return; } }
+  const GBU=isGbu(); if(GBU){ P=Object.assign({},P,{k:false,p:false}); }
   try{ await filesLoad(true); }catch(_){} ANLNUM={}; try{ anlList().forEach(a=>ANLNUM[a.c]=a.nr); }catch(_){} ANLLINK=!!P.a;
-  const partName=P.k?'Sicherheitskonzept':[P.g&&'Gefährdungsbeurteilung',P.p&&'Gefahrenabwehrpläne',(P.a||P.f)&&'Anlagen'].filter(Boolean).join(' und ').replace(/ und (?=.* und )/g,', ');
+  const partName=P.k?'Sicherheitskonzept':(GBU&&P.g)?'Gefährdungsbeurteilung':[P.g&&'Gefährdungsbeurteilung',P.p&&'Gefahrenabwehrpläne',(P.a||P.f)&&'Anlagen'].filter(Boolean).join(' und ').replace(/ und (?=.* und )/g,', ');
   if(!cur){ alert('Bitte zuerst ein Konzept öffnen.'); return; }
   const old=btn?btn.textContent:''; if(btn){ btn.disabled=true; btn.textContent='PDF wird erstellt …'; }
   try{
@@ -508,7 +533,7 @@ async function exportPdf(btn,P){
     if(a['0.3']) C.push({text:'Erstellt von: '+a['0.3'],fontSize:12,margin:[0,0,0,4]});
     C.push({text:'KJH Beratung GmbH · Sing Konzept + Beratung',fontSize:11,color:'#555',margin:[0,40,0,0]});
     }
-    if(P.k||[P.g,P.p,P.a||P.f].filter(Boolean).length>1) C.push({toc:{title:{text:'Inhaltsverzeichnis',style:'h1'},numberStyle:{fontSize:9}},pageBreak:'before'});
+    if(!GBU && (P.k||[P.g,P.p,P.a||P.f].filter(Boolean).length>1)) C.push({toc:{title:{text:'Inhaltsverzeichnis',style:'h1'},numberStyle:{fontSize:9}},pageBreak:'before'});
     if(P.k){
     // Stammdaten-Tabellen
     const tblItems=D.K.filter(it=>it.t==='tbl');
@@ -543,7 +568,8 @@ async function exportPdf(btn,P){
         ...fs.map(f=>{ const o=cur.f[f.c]; return [{text:f.c,fontSize:8.5},{text:f.x,fontSize:8.5},{text:runs(String(o.name||'').split(' | ').join('\n')),fontSize:8.5},{text:runs(String(o.kontakt||'').split(' | ').join('\n')),fontSize:8.5}]; })]},layout:'lightHorizontalLines'}); }
     }
     // Risikobeurteilung und Gefahrenabwehrpläne (gb.js)
-    if(P.g) C.push(...pdfRisk());
+    if(P.g && GBU){ C.push(...pdfGbuIntro()); const rk=pdfRisk(); if(rk.length){ rk[0].pageBreak=undefined; rk[0].margin=[0,14,0,8]; C.push(...rk); } C.push(...pdfGbuSign()); }
+    else if(P.g) C.push(...pdfRisk());
     if(P.p) C.push(...pdfGap(!P.k));
     // Anlagen
     let anl=[]; if(P.a||P.f){ try{ await filesLoad(true); }catch(_){} anl=anlList(); }
@@ -627,7 +653,7 @@ let gbShowAll=false, gbFilter='';
 function renderGB(m){
   if(!cur.r) cur.r={};
   m.append(el('h2',{text:'Gefährdungsbeurteilung'}),
-    el('p',{cls:'muted',text:'Aus den Haken im Fragenkatalog ergeben sich die Gefährdungen unten. Je Gefährdung: Wahrscheinlichkeit W und Schadensausmaß S (1 bis 5) ohne und mit Maßnahmen, Risiko R = W × S. Werte, Personengruppen und Maßnahmen sind Vorschläge aus der Vorlage und können geändert werden.'}),
+    el('p',{cls:'muted',text:(isGbu()?'Aus den Merkmalen der Veranstaltung':'Aus den Haken im Fragenkatalog')+' ergeben sich die Gefährdungen unten. Je Gefährdung: Wahrscheinlichkeit W und Schadensausmaß S (1 bis 5) ohne und mit Maßnahmen, Risiko R = W × S. Werte, Personengruppen und Maßnahmen sind Vorschläge aus der Vorlage und können geändert werden.'}),
     el('div',{cls:'legend'},[['1–4','gering',2],['5–9','mittel',6],['10–14','hoch',12],['15–25','sehr hoch',20]].map(([a,b,x])=>el('span',{},[el('span',{cls:'rb',style:'background:'+rLevel(x)[1],text:a}),' '+b]))));
   const ctl=el('div',{cls:'row'});
   const sAll=el('input',{type:'checkbox'}); sAll.checked=gbShowAll; sAll.addEventListener('change',()=>{ gbShowAll=sAll.checked; render(); });
@@ -750,6 +776,41 @@ function pdfGap(withF){
     if(o.txt&&o.txt.trim()) out.push({text:'Ergänzungen / Abweichungen',style:'h3'},...textBlocks(o.txt));
   });
   return out;
+}
+
+// Nur-GBU-Modus: Merkmale der Veranstaltung (die Katalog-Haken, die Gefährdungen auslösen)
+function gbTriggers(){ const s=new Set(GBL.map(e=>e.trig).filter(t=>t&&t!=='immer'&&byCode[t])); return D.K.filter(it=>s.has(it.c)); }
+function renderMerkmale(m){
+  const T=gbTriggers(); const cnt={}; GBL.forEach(e=>{ cnt[e.trig]=(cnt[e.trig]||0)+1; });
+  m.append(el('h2',{text:'Merkmale der Veranstaltung'}),
+    el('p',{cls:'muted',text:'Haken setzen für alles, was auf diese Veranstaltung zutrifft. Jeder Haken nimmt die passenden Gefährdungen in die Beurteilung auf. '+(cnt.immer||0)+' Gefährdungen gelten bei jeder Veranstaltung und sind immer dabei. Einzelne Gefährdungen lassen sich danach unter „Gefährdungsbeurteilung“ an- und abwählen oder selbst ergänzen.'}));
+  let ch=null;
+  for(const it of T){ const c=it.c.split('.')[0];
+    if(c!==ch){ ch=c; const C=chapters.find(x=>x.c===c); m.append(el('h3',{text:C?(c==='0'?'':c+' ')+C.x:c})); }
+    const n=renderItem(it); if(!n) continue;
+    n.append(el('span',{cls:'hint',text:'nimmt '+(cnt[it.c]||0)+(cnt[it.c]===1?' Gefährdung':' Gefährdungen')+' auf'}));
+    m.append(n); }
+  updateVis();
+  const o=cur.a; m.append(el('h3',{text:'Gegenstand der Beurteilung (optional)'}),
+    el('div',{cls:'q'},[el('span',{cls:'hint',text:'Z. B. welche Tätigkeiten, Bereiche oder Gewerke beurteilt werden. Erscheint im PDF unter „Angaben zur Veranstaltung“.'}), textArea('gbu.bem',o)]));
+  if(readOnly) for(const x of m.querySelectorAll('textarea,input,select')) x.disabled=true;
+}
+function pdfGbuIntro(){
+  const out=[{text:'Angaben zur Veranstaltung',style:'h1',tocItem:true,pageBreak:'before'}];
+  const bem=String(cur.a['gbu.bem']||'').trim();
+  if(bem) out.push({text:'Gegenstand der Beurteilung',style:'h3'},...textBlocks(bem));
+  for(const c of ['0.4','0.5']){ const it=byCode[c]; if(!it) continue; const rows=(cur.tb[c]||[]).filter(r=>(c==='0.5'?r.slice(1):r).some(x=>String(x||'').trim())); if(!rows.length) continue;
+    out.push({text:String(it.x).trim(),style:'h3'},{table:{headerRows:1,dontBreakRows:true,widths:it.cols.map(()=>'*'),body:[it.cols.map(h=>({text:h,style:'th'})),...rows.map(r=>it.cols.map((_,i)=>({text:runs(r[i]||''),fontSize:9})))]},layout:'lightHorizontalLines',margin:[0,2,0,8]}); }
+  const mk=gbTriggers().filter(it=>checked(it.c)&&visible(it));
+  out.push({text:'Berücksichtigte Merkmale',style:'h3'});
+  out.push(mk.length?{ul:mk.map(it=>({text:runs(String(it.x).trim())})),fontSize:9,margin:[0,0,0,6]}:{text:'Keine besonderen Merkmale angegeben. Beurteilt werden die bei jeder Veranstaltung zu betrachtenden Gefährdungen.',fontSize:9});
+  return out;
+}
+function pdfGbuSign(){
+  const line=t=>({stack:[{text:' ',margin:[0,22,0,0]},{canvas:[{type:'line',x1:0,y1:0,x2:200,y2:0,lineWidth:0.5,lineColor:'#888'}]},{text:t,fontSize:8,color:'#555',margin:[0,3,0,0]}]});
+  return [{stack:[{text:'Freigabe',style:'h2',margin:[0,18,0,4]},
+    {text:'Die Gefährdungsbeurteilung wurde erstellt und die Maßnahmen wurden festgelegt. Sie ist bei Änderungen der Veranstaltung oder der Tätigkeiten zu überprüfen und fortzuschreiben.',fontSize:9},
+    {columns:[line('Ort, Datum, Unterschrift Ersteller*in'),line('Ort, Datum, Unterschrift Verantwortliche*r')],columnGap:30}],unbreakable:true}];
 }
 
 // Pläne und Dateien anhängen (Firestore: konzepte/<id>/dateien/<fid> + teile/<n>, base64-Stücke, kostenlos im Spark-Tarif)
@@ -901,7 +962,7 @@ function renderSel(){
   const items=list.slice().sort((a,b)=>(b.updatedAt||0)-(a.updatedAt||0));
   if(curId && !items.find(i=>i.id===curId)) items.unshift({id:curId,title:titleOf(cur)});
   if(!items.length) s.append(el('option',{value:'',text:'– keine Konzepte –'}));
-  for(const i of items) s.append(el('option',{value:i.id,text:(i.id===curId?titleOf(cur):i.title)||'Unbenanntes Konzept'}));
+  for(const i of items){ const g=i.id===curId?isGbu():i.typ==='gbu'; s.append(el('option',{value:i.id,text:(g?'GBU · ':'')+((i.id===curId?titleOf(cur):i.title)||'Unbenanntes Konzept')})); }
   s.value=curId||'';
 }
 async function flush(){ if(dirty){ clearTimeout(saveTimer); await save(); } }
@@ -920,6 +981,7 @@ async function openNew(c){
   renderSel(); renderNav(); render(); await save(); renderSel();
 }
 $('#newBtn').addEventListener('click',()=>openNew());
+$('#newGbuBtn').addEventListener('click',()=>openNew(Object.assign(blank(),{typ:'gbu'})));
 $('#sel').addEventListener('change',e=>{ if(e.target.value && e.target.value!==curId) open(e.target.value); });
 $('#menuBtn').addEventListener('click',()=>$('#nav').classList.toggle('open'));
 let delArm=null;
@@ -954,10 +1016,10 @@ renderNav(); render();
 (async()=>{
   db=fdb; status('Verbunden');
   try{ me=localStorage.getItem('sk_dev')||''; if(!me){ me=rid(12); localStorage.setItem('sk_dev',me); } }catch(_){ me=rid(12); }
-  if(SINGLE){ $('#newBtn').hidden=true; $('#delBtn').hidden=true; }
+  if(SINGLE){ $('#newBtn').hidden=true; $('#newGbuBtn').hidden=true; $('#delBtn').hidden=true; }
   let first=true;
   db.collection('konzepte').onSnapshot(snap=>{
-    list=snap.docs.map(s=>{ const x=s.data(); return {id:s.id,title:x.title,updatedAt:x.updatedAt}; });
+    list=snap.docs.map(s=>{ const x=s.data(); return {id:s.id,title:x.title,updatedAt:x.updatedAt,typ:x.typ||(x.data&&x.data.typ)}; });
     if(curId && base && !saving){ const ds=snap.docs.find(s=>s.id===curId); if(ds){ const x=ds.data(); if(x.updatedAt && x.updatedAt>loadedAt && x.updatedBy!==me){ loadedAt=x.updatedAt; const n=applyRemote(x.data||{}); remoteArrived(n,{updatedAt:x.updatedAt,updatedBy:x.updatedBy,updatedName:x.updatedName}); } } }
     if(first && !snap.metadata?.fromCache){ first=false;
       if(!curId){ if(SINGLE && !list.length){ status('Konzept nicht gefunden – Link prüfen'); renderSel(); render(); } else if(list.length) open(list.slice().sort((a,b)=>(b.updatedAt||0)-(a.updatedAt||0))[0].id); else { status('Noch keine Konzepte'); renderSel(); render(); } }
