@@ -8,6 +8,8 @@
 <meta name="apple-mobile-web-app-title" content="Sicherheitskonzepte">
 <meta name="application-name" content="Sicherheitskonzepte von Sing Konzept + Beratung">
 <link rel="manifest" href="manifest.json">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
 <link rel="icon" type="image/png" href="favicon.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="theme-color" content="#EF7D00">
@@ -68,6 +70,8 @@ th,td{border:1px solid var(--line);padding:4px;vertical-align:top;text-align:lef
 th{background:var(--bg)}
 td input{border:0;background:transparent;padding:8px 6px}
 .banner{padding:10px 12px;border-radius:8px;background:var(--acc2);margin-bottom:12px}
+#netState{font-size:13px;font-weight:600;border-radius:12px;padding:3px 10px;white-space:nowrap}#netState.off{background:#8a5a00;color:#fff}#netState.sync{background:var(--acc2);color:var(--acc)}
+#appPanel h3{margin:4px 0 6px;font-size:16px}#appPanel ol{margin:4px 0 8px 20px;padding:0}#appPanel .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 .row{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
 .haz{border-left:4px solid var(--acc)}.haz.off{opacity:.55;border-left-color:var(--line)}
 .muted{color:var(--muted)}
@@ -86,14 +90,17 @@ pre{white-space:pre-wrap;background:var(--panel);border:1px solid var(--line);bo
 <button id="newGbuBtn" title="Nur eine Gefährdungsbeurteilung erstellen, ohne vollständiges Sicherheitskonzept">+ Neue GBU</button>
 <button id="delBtn" class="danger">Löschen</button>
 <span id="status" aria-live="polite">Lädt …</span>
+<span id="netState" hidden></span>
 <span id="who" class="muted"></span>
 <input id="nameIn" placeholder="Dein Name" aria-label="Dein Name" style="width:9em">
 <button id="pdfBtn" class="pri" title="Konzept, Gefährdungsbeurteilung und/oder Gefahrenabwehrpläne als PDF">PDF</button>
 <button id="shareBtn">Link teilen</button>
+<button id="appBtn" title="App installieren, offline nutzen oder herunterladen">App ⤓</button>
 </header>
 <div id="roBanner" class="banner" hidden>Du hast nur Lesezugriff. Änderungen werden nicht gespeichert. Für Bearbeitung muss die Eigentümerin oder der Eigentümer dich als Mitwirkende*r oder Bearbeiter*in einladen.</div>
 <div id="syncBanner" class="banner" hidden></div>
 <div id="sharePanel" class="banner" hidden></div>
+<div id="appPanel" class="banner" hidden></div>
 <div class="wrap">
 <nav id="nav" aria-label="Kapitel"></nav>
 <main id="main"></main>
@@ -117,15 +124,92 @@ function dec(x){ if(!x) return null; if('stringValue' in x) return x.stringValue
 const decDoc = d => { const o={}, f=d.fields||{}; for(const k in f) o[k]=dec(f[k]); return o; };
 const encFields = o => enc(o).mapValue.fields;
 const fp = k => /^[A-Za-z_][A-Za-z_0-9]*$/.test(k)?k:'`'+k.replace(/[`\\]/g,m=>'\\'+m)+'`';
-async function api(method,path,body,qs){ const u=FS+path+'?key='+encodeURIComponent(FB.apiKey)+(qs||'');
-  const r=await fetch(u,{method,headers:body?{'Content-Type':'application/json'}:{},body:body?JSON.stringify(body):undefined});
-  if(r.status===404) return null; if(!r.ok) throw new Error('Firestore '+r.status); return r.status===204?{}:r.json(); }
+// ---- Offline-Betrieb: Zwischenspeicher (IndexedDB) und Warteschlange für Änderungen ohne Netz ----
+class NetErr extends Error {}
+async function apiRaw(method,path,body,qs){ const u=FS+path+'?key='+encodeURIComponent(FB.apiKey)+(qs||''); let r;
+  try{ r=await fetch(u,{method,headers:body?{'Content-Type':'application/json'}:{},body:body?JSON.stringify(body):undefined}); }catch(e){ throw new NetErr('Kein Netz'); }
+  if(r.status===404) return null; if(r.status>=500||r.status===429) throw new NetErr('Firestore '+r.status); if(!r.ok) throw new Error('Firestore '+r.status); return r.status===204?{}:r.json(); }
+const IDB=(()=>{ let p=null; const open=()=>p||(p=new Promise((ok,err)=>{ const r=indexedDB.open('sk-offline',1);
+    r.onupgradeneeded=()=>{ r.result.createObjectStore('kv'); r.result.createObjectStore('q',{autoIncrement:true}); };
+    r.onsuccess=()=>ok(r.result); r.onerror=()=>err(r.error); }));
+  const run=(st,mode,fn)=>open().then(d=>new Promise((ok,err)=>{ const t=d.transaction(st,mode), o=t.objectStore(st); let out; const rq=fn(o,v=>{out=v;});
+    if(rq) rq.onsuccess=()=>{ if(out===undefined) out=rq.result; }; t.oncomplete=()=>ok(out); t.onerror=()=>err(t.error); t.onabort=()=>err(t.error); }));
+  return { get:k=>run('kv','readonly',o=>o.get(k)), put:(k,v)=>run('kv','readwrite',o=>{ o.put(v,k); }), del:k=>run('kv','readwrite',o=>{ o.delete(k); }),
+    keys:()=>run('kv','readonly',o=>o.getAllKeys()),
+    qAll:()=>run('q','readonly',(o,set)=>{ const a=[]; o.openCursor().onsuccess=e=>{ const c=e.target.result; if(c){ a.push([c.key,c.value]); c.continue(); } else set(a); }; }),
+    qAdd:it=>run('q','readwrite',(o)=>{ if(!it.full){ o.add(it); return; } o.openCursor().onsuccess=e=>{ const c=e.target.result; if(!c){ o.add(it); return; } if(c.value.path===it.path) c.delete(); c.continue(); }; }),
+    qDel:k=>run('q','readwrite',o=>{ o.delete(k); }), qCount:()=>run('q','readonly',o=>o.count()) }; })();
+let OFF_OK=typeof indexedDB!=='undefined', NET=navigator.onLine!==false, lastTry=0, flushing=null, NEWVID=false;
+const DOCROOT='projects/'+FB.projectId+'/databases/(default)/documents/';
+const isList=p=>p.split('/').length%2===1;
+function maskSegs(m){ const out=[]; let cur='', bt=false; for(let i=0;i<m.length;i++){ const c=m[i];
+    if(bt){ if(c==='\\'){ cur+=m[++i]; } else if(c==='`'){ bt=false; } else cur+=c; } else if(c==='`') bt=true; else if(c==='.'){ out.push(cur); cur=''; } else cur+=c; }
+  out.push(cur); return out; }
+function maskApply(dst,src,segs){ // dst/src: Firestore-"fields"-Objekte
+  let d=dst, s=src; for(let i=0;i<segs.length-1;i++){ const k=segs[i];
+    s=s&&s[k]&&s[k].mapValue?(s[k].mapValue.fields||{}):null;
+    if(!d[k]||!d[k].mapValue) d[k]={mapValue:{fields:{}}}; d[k].mapValue.fields=d[k].mapValue.fields||{}; d=d[k].mapValue.fields; }
+  const k=segs[segs.length-1]; if(s&&k in s) d[k]=s[k]; else delete d[k]; }
+async function listTouch(path,doc){ const s=path.split('/'), id=s.pop(), lk='L:'+s.join('/'); const l=await IDB.get(lk); if(!l) return;
+  const docs=(l.documents||[]).filter(d=>d.name.split('/').pop()!==id); if(doc) docs.push(doc); l.documents=docs; await IDB.put(lk,l); }
+async function applyLocal(method,path,body,qs,fromServer){
+  if(method==='DELETE'){ await IDB.put('D:'+path,null); await listTouch(path,null); return; }
+  const masks=[...(qs||'').matchAll(/updateMask\.fieldPaths=([^&]*)/g)].map(m=>decodeURIComponent(m[1]));
+  let doc; if(masks.length){ doc=(await IDB.get('D:'+path))||{name:DOCROOT+path,fields:{}}; doc.fields=doc.fields||{}; for(const m of masks) maskApply(doc.fields,body.fields||{},maskSegs(m)); }
+  else doc={name:DOCROOT+path,fields:body.fields||{}};
+  await IDB.put('D:'+path,doc); if(fromServer&&!masks.length) await IDB.put('S:'+path,doc); await listTouch(path,doc); }
+function merge3(b,m,r){ const J=JSON.stringify, isO=x=>x&&typeof x==='object'&&!Array.isArray(x);
+  if(J(m)===J(b)) return r; if(J(r)===J(b)||J(r)===J(m)) return m;
+  if(isO(b)&&isO(m)&&isO(r)){ const o={}; for(const k of new Set([...Object.keys(b),...Object.keys(m),...Object.keys(r)])){ const v=merge3(b[k],m[k],r[k]); if(v!==undefined) o[k]=v; } return o; }
+  return m; }
+async function sendQueued(it){
+  let body=it.body; const seg=it.path.split('/');
+  if(it.full && seg.length===2 && seg[0]==='konzepte'){ // Konzept: Änderungen anderer seit dem letzten Abgleich zusammenführen
+    const remote=await apiRaw('GET',it.path), base=await IDB.get('S:'+it.path);
+    if(remote&&base){ const R=decDoc(remote), B=decDoc(base), M=decDoc(body);
+      if(R.updatedAt!==B.updatedAt && !R.del){ const x=Object.assign({},M,{data:merge3(B.data||{},M.data||{},R.data||{}),updatedAt:Date.now(),updatedBy:'abgleich',updatedName:'Offline-Abgleich'}); body={fields:encFields(x)}; } } }
+  await apiRaw(it.method,it.path,body,it.qs);
+  if(it.method==='DELETE') await IDB.put('D:'+it.path,null); else if(it.full){ const d={name:DOCROOT+it.path,fields:body.fields}; await IDB.put('D:'+it.path,d); await IDB.put('S:'+it.path,d); await listTouch(it.path,d); } }
+function offFlush(){ if(flushing) return flushing; flushing=(async()=>{ try{ const items=await IDB.qAll();
+      for(const [k,it] of items){ try{ await sendQueued(it); } catch(e){ if(e instanceof NetErr) throw e; console.error('Offline-Änderung abgelehnt',it.path,e); await IDB.put('F:'+k,it); } await IDB.qDel(k); }
+      setNet(true); }
+    catch(e){ if(e instanceof NetErr) setNet(false); else console.error(e); }
+    finally{ flushing=null; netUI(); } })(); return flushing; }
+function setNet(on){ if(NET!==on){ NET=on; netUI(); } }
+async function netUI(){ const el=document.getElementById('netState'); if(!el) return; let n=0; try{ n=OFF_OK?await IDB.qCount():0; }catch(_){}
+  el.hidden=NET&&!n; el.className=NET?'sync':'off';
+  el.textContent=NET?(n?'Abgleich … ('+n+')':''):('Offline'+(n?' · '+n+' Änderung'+(n>1?'en':'')+' nur auf diesem Gerät':' · gespeicherter Stand'));
+  el.title=NET?'Offline gemachte Änderungen werden übertragen.':'Kein Netz. Du arbeitest mit dem auf diesem Gerät gespeicherten Stand. Änderungen werden lokal gespeichert und automatisch übertragen, sobald wieder Netz da ist.'; }
+window.addEventListener('online',()=>{ NET=true; lastTry=0; if(OFF_OK) offFlush(); netUI(); });
+window.addEventListener('offline',()=>setNet(false));
+setInterval(()=>{ if(OFF_OK&&!NET&&navigator.onLine!==false&&!flushing){ lastTry=Date.now(); offFlush(); } },20000);
+async function api(method,path,body,qs){
+  if(!OFF_OK) return apiRaw(method,path,body,qs);
+  try{ await IDB.qCount(); }catch(_){ OFF_OK=false; return apiRaw(method,path,body,qs); }
+  const tryNet=NET||(navigator.onLine!==false&&Date.now()-lastTry>20000);
+  if(tryNet){ lastTry=Date.now(); let go=true;
+    if(await IDB.qCount()){ await offFlush(); go=NET; }
+    if(go){ try{ const r=await apiRaw(method,path,body,qs); setNet(true);
+        if(method==='GET'){ if(isList(path)) await IDB.put('L:'+path,r||{documents:[]}); else { await IDB.put('D:'+path,r); if(r&&path.split('/').length===2) await IDB.put('S:'+path,r); } }
+        else await applyLocal(method,path,body,qs,true);
+        return r; }
+      catch(e){ if(!(e instanceof NetErr)) throw e; setNet(false); } } }
+  if(method==='GET'){ const c=await IDB.get((isList(path)?'L:':'D:')+path); if(c===undefined) throw new Error('Offline: auf diesem Gerät nicht gespeichert'); return c; }
+  await applyLocal(method,path,body,qs,false);
+  await IDB.qAdd({method,path,body,qs,full:method==='PATCH'&&!/updateMask/.test(qs||''),t:Date.now()}); netUI();
+  return {}; }
+async function offlineLaden(mitDateien,onstep){ // alle Konzepte des Verzeichnisses (und optional Dateien) auf dieses Gerät holen
+  const ids=SINGLE?[SINGLE]:Object.keys((await verzGet()).items); let i=0;
+  for(const id of ids){ onstep&&onstep('Lade Konzept '+(++i)+' von '+ids.length+' …'); await api('GET','konzepte/'+id);
+    const l=await api('GET','konzepte/'+id+'/dateien',null,'&pageSize=300');
+    if(mitDateien) for(const d of (l&&l.documents)||[]){ const f=decDoc(d); for(let n=0;n<(f.n||0);n++) await api('GET',d.name.slice(DOCROOT.length)+'/teile/'+n); } }
+  if(!NET) throw new Error('Kein Netz'); return ids.length; }
 const snapOf=(id,data)=>({id, exists:data!=null, data:()=>data, metadata:{fromCache:false}});
 // Modus: #k=<id> (einzelnes Konzept, z. B. für Externe) oder #v=<id> (eigenes Verzeichnis)
 function readHash(){ const h=location.hash.slice(1), m={}; h.split('&').forEach(p=>{ const i=p.indexOf('='); if(i>0) m[p.slice(0,i)]=decodeURIComponent(p.slice(i+1)); }); return m; }
 let H=readHash(), VID=null, SINGLE=null;
 try{ if(H.v) localStorage.setItem('sk_v',H.v); }catch(_){}
-if(H.k) SINGLE=H.k; else { try{ VID=H.v||localStorage.getItem('sk_v'); }catch(_){ VID=H.v||null; } if(!VID){ VID=rid(24); } if(!H.v) history.replaceState(null,'','#v='+VID); }
+if(H.k) SINGLE=H.k; else { try{ VID=H.v||localStorage.getItem('sk_v'); }catch(_){ VID=H.v||null; } if(!VID){ VID=rid(24); NEWVID=true; } if(!H.v) history.replaceState(null,'','#v='+VID); }
 let verzCache=null;
 async function verzGet(){ if(!VID) return {items:{}}; const d=await api('GET','verzeichnis/'+VID); verzCache=d?decDoc(d):{items:{}}; verzCache.items=verzCache.items||{}; return verzCache; }
 async function verzPut(id,val){ if(!VID) return; const body={fields:{items:{mapValue:{fields:val?{[id]:enc(val)}:{}}}}};
@@ -220,7 +304,7 @@ async function save(){
   cur.title=titleOf(cur);
   try{ let n=0; if(base){ const sn=await db.doc('konzepte/'+id).get(); if(id!==curId) return; if(sn.exists){ const rd=sn.data(); n=applyRemote(rd.data||{}); } }
     cur.title=titleOf(cur); const meta={title:cur.title, updatedAt:Date.now(), updatedBy:me||'', updatedName:myName(), v:1};
-    await db.doc('konzepte/'+id).set(Object.assign({},meta,{data:cur})); base=clone(cur); loadedAt=Date.now(); lastMeta=meta; showWho(meta); if(n) remoteArrived(n,meta); if(id===curId) status('Gespeichert '+new Date().toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'})); }
+    await db.doc('konzepte/'+id).set(Object.assign({},meta,{data:cur})); base=clone(cur); loadedAt=Date.now(); lastMeta=meta; showWho(meta); if(n) remoteArrived(n,meta); if(id===curId) status((typeof NET!=='undefined'&&!NET?'Auf diesem Gerät gespeichert ':'Gespeichert ')+new Date().toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'})); }
   catch(e){ dirty=true; status('Speichern fehlgeschlagen – erneuter Versuch …'); clearTimeout(saveTimer); saveTimer=setTimeout(save,5000); }
   finally{ saving=false; }
 }
@@ -446,7 +530,7 @@ let dl=true;
 // PDF-Export (pdfmake, lokal im Repo unter lib/, Briefpapier KJH als Kopf-/Fußbild)
 const TB = JSON.parse(document.getElementById('textbausteine').textContent);
 function loadScript(src){ return new Promise((ok,err)=>{ if(document.querySelector('script[src="'+src+'"]')) return ok(); const s=document.createElement('script'); s.src=src; s.onload=ok; s.onerror=()=>err(new Error('Laden fehlgeschlagen: '+src)); document.head.appendChild(s); }); }
-async function dataUrl(u){ const r=await fetch(u); if(!r.ok) throw new Error('Bild fehlt: '+u); const b=await r.blob(); return await new Promise(ok=>{ const f=new FileReader(); f.onload=()=>ok(f.result); f.readAsDataURL(b); }); }
+async function dataUrl(u){ if(location.protocol==='file:'){ await loadScript('lib/bilder.js'); if(window.SK_BILDER&&SK_BILDER[u]) return SK_BILDER[u]; } const r=await fetch(u); if(!r.ok) throw new Error('Bild fehlt: '+u); const b=await r.blob(); return await new Promise(ok=>{ const f=new FileReader(); f.onload=()=>ok(f.result); f.readAsDataURL(b); }); }
 const ORANGE='#E07400';
 let ANLNUM={}, ANLLINK=false;
 const FIRMA={firma:'KJH Beratung GmbH',str:'Biedenkamp 16',ort:'21509 Glinde',tel:'+49 (0) 40 / 710 0815 0',fax:'+49 (0) 40 / 711 4362 2',mail:'info@sing-konzept-beratung.de',web:'www.sing-konzept-beratung.de'};
@@ -1003,7 +1087,7 @@ $('#nameIn').value=myName();
 $('#nameIn').addEventListener('change',e=>{ try{ localStorage.setItem('sk_name',e.target.value.trim()); }catch(_){} });
 $('#pdfBtn').addEventListener('click',e=>exportPdf(e.currentTarget));
 $('#shareBtn').addEventListener('click',()=>{ const p=$('#sharePanel'); if(!p.hidden){ p.hidden=true; return; }
-  const baseUrl=location.href.split('#')[0]; p.replaceChildren();
+  const baseUrl=location.protocol==='file:'?PAGES_URL:location.href.split('#')[0]; p.replaceChildren();
   const row=(label,url,hint)=>{ const inp=el('input',{value:url,readOnly:true,style:'width:100%'}); inp.addEventListener('focus',()=>inp.select());
     const b=el('button',{text:'Kopieren',onclick:async()=>{ try{ await navigator.clipboard.writeText(url); b.textContent='Kopiert ✓'; }catch(_){ inp.select(); b.textContent='Mit Strg+C kopieren'; } }});
     return el('div',{style:'margin:6px 0'},[el('strong',{text:label}),el('div',{cls:'muted',text:hint}),el('div',{cls:'row'},[inp,b])]); };
@@ -1011,10 +1095,50 @@ $('#shareBtn').addEventListener('click',()=>{ const p=$('#sharePanel'); if(!p.hi
   if(VID) p.append(row('Dein persönlicher Verzeichnis-Link', baseUrl+'#v='+VID, 'Öffnet alle deine Konzepte, z. B. auf Mac, Windows-Rechner oder iPad. Nicht weitergeben.'));
   p.hidden=false; });
 
+// App installieren / offline / herunterladen
+const PAGES_URL='https://marc1988-commits.github.io/sicherheitskonzept-app/';
+const ZIP_URL='https://github.com/marc1988-commits/sicherheitskonzept-app/archive/refs/heads/main.zip';
+let installEvt=null;
+const isStandalone=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+window.addEventListener('beforeinstallprompt',e=>{ e.preventDefault(); installEvt=e; if(!$('#appPanel').hidden) appPanel(true); });
+window.addEventListener('appinstalled',()=>{ installEvt=null; if(!$('#appPanel').hidden) appPanel(true); });
+if('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('sw.js').catch(e=>console.warn('Service Worker',e));
+function appPanel(keep,hinweis){ const p=$('#appPanel'); if(!keep&&!p.hidden){ p.hidden=true; return; } p.replaceChildren();
+  const ua=navigator.userAgent, ios=/iPad|iPhone|iPod/.test(ua)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1), mac=!ios&&/Macintosh/.test(ua), safari=/Safari/.test(ua)&&!/Chrome|Chromium|Edg|CriOS|FxiOS/.test(ua);
+  if(hinweis) p.append(el('p',{style:'font-weight:600',text:hinweis}));
+  // 1. Installieren
+  p.append(el('h3',{text:'1. Als App auf diesem Gerät installieren'}));
+  if(location.protocol==='file:') p.append(el('p',{text:'Du nutzt gerade die heruntergeladene Fassung (aus dem ZIP). Installieren geht nur über die Web-Adresse: '+PAGES_URL}));
+  else if(isStandalone()) p.append(el('p',{text:'✓ Die App läuft bereits installiert auf diesem Gerät.'}));
+  else if(installEvt) p.append(el('div',{cls:'row'},[el('button',{cls:'pri',text:'Jetzt installieren',onclick:async()=>{ installEvt.prompt(); const r=await installEvt.userChoice; installEvt=null; appPanel(true, r.outcome==='accepted'?'Installiert. Du findest die App jetzt bei deinen Programmen.':''); }}),el('span',{cls:'muted',text:'Die App bekommt ein eigenes Fenster und Symbol und startet auch ohne Internet.'})]));
+  else { const ol=el('ol');
+    const steps=ios?['In Safari unten bzw. oben auf das Teilen-Symbol (Quadrat mit Pfeil) tippen.','„Zum Home-Bildschirm“ wählen und „Hinzufügen“ tippen.','Die App einmal vom Home-Bildschirm öffnen. Falls deine Konzepte fehlen, unten unter 3. deinen Verzeichnis-Link einfügen.']
+      :(mac&&safari)?['In der Menüleiste „Ablage“ › „Zum Dock hinzufügen …“ wählen (macOS Sonoma oder neuer).','„Hinzufügen“ klicken. Die App startet danach aus dem Dock oder Launchpad.']
+      :['In Chrome oder Edge rechts in der Adressleiste auf das Installieren-Symbol (Bildschirm mit Pfeil) klicken.','Alternativ: Menü ⋮ › „Streamen, speichern und teilen“ › „Seite als App installieren“ (Chrome) bzw. Menü … › „Apps“ › „Diese Website als App installieren“ (Edge).','Firefox kann keine Web-Apps installieren. Dort die ZIP-Fassung unter 4. nutzen.'];
+    for(const t of steps) ol.append(el('li',{text:t})); p.append(ol); }
+  // 2. Offline
+  p.append(el('h3',{text:'2. Ohne Internet arbeiten'}));
+  p.append(el('p',{text:'Jedes Konzept, das du auf diesem Gerät einmal geöffnet hast, bleibt hier gespeichert. Ohne Netz arbeitest du mit diesem Stand weiter. Deine Änderungen werden auf dem Gerät gespeichert und automatisch übertragen, sobald wieder Netz da ist. Hat jemand anderes in der Zwischenzeit dasselbe Konzept geändert, werden beide Änderungen zusammengeführt (bei Änderungen am selben Feld gilt deine).'}));
+  const mitD=el('input',{type:'checkbox'}), info=el('span',{cls:'muted'});
+  const ob=el('button',{text:'Alle Konzepte jetzt auf dieses Gerät laden',onclick:async()=>{ ob.disabled=true; try{ const n=await offlineLaden(mitD.checked,t=>info.textContent=t); info.textContent='✓ '+n+' Konzept'+(n===1?'':'e')+' offline verfügbar'+(mitD.checked?' (mit angehängten Dateien)':'')+'.'; }catch(e){ info.textContent='Nicht vollständig geladen: '+e.message; } ob.disabled=false; }});
+  p.append(el('div',{cls:'row'},[ob,el('label',{cls:'cb'},[mitD,document.createTextNode(' mit angehängten Dateien (dauert länger)')]),info]));
+  // 3. Verzeichnis-Link
+  if(!SINGLE){ p.append(el('h3',{text:'3. Deine Konzepte auf diesem Gerät öffnen'}));
+    const vin=el('input',{placeholder:'Verzeichnis-Link hier einfügen (…#v=…)',style:'flex:1;min-width:240px'}), vmsg=el('span',{cls:'muted'});
+    p.append(el('p',{cls:'muted',text:'Eine installierte App auf iPad oder iPhone hat einen eigenen Speicher. Beim ersten Start dort einmal deinen persönlichen Verzeichnis-Link einfügen (zu finden unter „Link teilen“ auf einem anderen Gerät).'}));
+    p.append(el('div',{cls:'row'},[vin,el('button',{text:'Übernehmen',onclick:()=>{ const m=/[#&]v=([A-Za-z0-9]+)/.exec(vin.value.trim())||/^([A-Za-z0-9]{16,})$/.exec(vin.value.trim()); if(!m){ vmsg.textContent='Kein gültiger Verzeichnis-Link.'; return; } try{ localStorage.setItem('sk_v',m[1]); }catch(_){} location.hash='v='+m[1]; location.reload(); }}),vmsg])); }
+  // 4. ZIP
+  p.append(el('h3',{text:(SINGLE?'3':'4')+'. Programm herunterladen (ZIP)'}));
+  p.append(el('p',{text:'Für Rechner ohne Installationsmöglichkeit: ZIP laden, entpacken und im Ordner „sicherheitskonzept-app-main“ die Datei index.html doppelklicken. Die Konzeptdaten kommen weiterhin aus deinem Verzeichnis. Beim ersten Öffnen deshalb unter 3. deinen Verzeichnis-Link einfügen.'}));
+  p.append(el('div',{cls:'row'},[el('a',{href:ZIP_URL,text:'⤓ sicherheitskonzept-app.zip herunterladen',download:''}),el('button',{text:'Schließen',onclick:()=>{ p.hidden=true; }})]));
+  p.hidden=false; }
+$('#appBtn').addEventListener('click',()=>appPanel(false));
+
 // Start
 renderNav(); render();
 (async()=>{
-  db=fdb; status('Verbunden');
+  db=fdb; status(typeof NET!=='undefined'&&!NET?'Offline':'Verbunden'); if(typeof netUI==='function') netUI();
+  if(typeof NEWVID!=='undefined'&&NEWVID&&(isStandalone()||location.protocol==='file:')) appPanel(true,'Neu auf diesem Gerät? Füge unter 3. deinen Verzeichnis-Link ein, dann erscheinen deine Konzepte.');
   try{ me=localStorage.getItem('sk_dev')||''; if(!me){ me=rid(12); localStorage.setItem('sk_dev',me); } }catch(_){ me=rid(12); }
   if(SINGLE){ $('#newBtn').hidden=true; $('#newGbuBtn').hidden=true; $('#delBtn').hidden=true; }
   let first=true;
