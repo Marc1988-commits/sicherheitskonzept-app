@@ -1,0 +1,95 @@
+// Prüfliste: Was verlangen Behörden und Regelwerke? Jede Anforderung nennt ihre Quelle und die Angaben, die sie belegen.
+// felder: alle nötig. eins: eines genügt. rollen, anlagen, plaene, tabellen: Belege aus diesen Bereichen. rechnung: Prüfung in pruefung.js.
+// wenn: gilt nur, wenn die Angabe gesetzt ist. art: 'recht' (Vorschrift) oder 'leitfaden' (Empfehlung oder örtliche Vorgabe).
+const a = (i, x, q, o) => ({ i, x, q, ...o });
+export const ANFORDERUNGEN = [
+  { id: 'dok', x: 'Dokument', e: [
+    a('dok.eindeutig', 'Titel, Version, Stand und verfassende Person sind erkennbar', ['LEI', 'HAN'], { felder: ['dok.titel', 'dok.version', 'dok.stand', 'dok.verfasst'] }),
+    a('dok.recht', 'Rechtliche Grundlagen und Auflagen sind benannt', ['NRW'], { felder: ['dok.land', 'dok.recht'] }),
+    a('dok.anlass', 'Grund für das Konzept ist genannt', ['NRW'], { felder: ['dok.anlass'] }),
+    a('dok.schutzziele', 'Schutzziele sind festgelegt', ['HAN Teil C', 'NRW'], { felder: ['dok.schutzziele'] }),
+    a('dok.verbindlich', 'Das Konzept ist verbindliche Arbeitsanweisung und wird fortgeschrieben', ['LEI', 'VFDB'], { felder: ['dok.geltung', 'dok.pflege'] }),
+    a('dok.versicherung', 'Haftpflichtversicherung mit Nachweis', ['NRW', 'NUE', 'MUE'], { felder: ['dok.versicherung'], anlagen: ['versicherung'] }),
+  ] },
+  { id: 'ver', x: 'Veranstaltung und Publikum', e: [
+    a('ver.beschreibung', 'Veranstaltung, Zeiten und Programm sind beschrieben', ['HAN Teil A', 'NRW'], { felder: ['ver.beschreibung', 'ver.beginn', 'ver.programm'], tabellen: ['ver.zeiten'] }),
+    a('ver.zahlen', 'Personenzahl insgesamt und gleichzeitig mit Herleitung', ['HAN Teil A', 'RLP 4.2'], { felder: ['pub.gesamt', 'pub.gleichzeitig', 'pub.verteilung'] }),
+    a('ver.profil', 'Zusammensetzung und Verhalten des Publikums sind eingeschätzt', ['HAN Teil A', 'NRW'], { felder: ['pub.struktur', 'pub.risiken'] }),
+    a('ver.erfahrung', 'Erfahrungen aus Vorjahren sind ausgewertet', ['NRW'], { felder: ['ver.vorjahr.text'], wenn: 'ver.vorjahr' }),
+    a('ver.umfeld', 'Bewerbung und zeitgleiche Veranstaltungen sind berücksichtigt', ['HAN Teil A'], { felder: ['ver.bewerbung', 'ver.parallel'] }),
+    a('ver.strecke', 'Strecke mit Aufstellung, Auflösung und Engstellen', ['HAN Teil A'], { felder: ['ver.umzug.strecke'], wenn: 'ver.umzug' }),
+  ] },
+  { id: 'org', x: 'Verantwortung', e: [
+    a('org.veranstalter', 'Veranstalter und Betreiber sind mit Pflichten benannt', ['MV § 38', 'HAN Teil A'], { art: 'recht', felder: ['org.veranstalter', 'org.betreiber'], rollen: ['VER'] }),
+    a('org.leitung', 'Veranstaltungsleitung ist durchgehend anwesend, mit Vertretung und Entscheidungsrecht', ['MV § 38 Abs. 2 bis 4', 'HAN Teil A'], { art: 'recht', felder: ['org.leitung', 'org.vertretung'], rollen: ['VL', 'VLV'] }),
+    a('org.erfahrung', 'Eignung der Leitung ist belegt', ['NRW'], { felder: ['org.erfahrung'] }),
+    a('org.kreis', 'Sicherheitskreis und Koordinierungsgruppe mit Treffpunkt und Ersatz', ['HAN Teil A', 'NUE'], { felder: ['org.sicherheitskreis', 'org.koordinierung', 'org.treffpunkt', 'org.treffpunkt2'] }),
+    a('org.behoerden', 'Absprachen mit Behörden sind dokumentiert', ['NRW', 'MUE Ziff. 4'], { felder: ['org.behoerden'] }),
+    a('org.kontakte', 'Alle benannten Funktionen haben eine Erreichbarkeit', ['HAN Teil A'], { rechnung: 'kontakte' }),
+    a('org.einweisung', 'Einweisung mit Nachweis', ['MV § 42 Abs. 2', 'NRW'], { art: 'recht', felder: ['org.einweisung'] }),
+  ] },
+  { id: 'ort', x: 'Flächen und Kapazität', e: [
+    a('ort.beschreibung', 'Gelände, Wirkungsbereich und Umfeld sind beschrieben', ['HAN Teil A', 'NRW'], { felder: ['ort.gelaende', 'ort.wirkung', 'ort.umfeld'], tabellen: ['ort.orte'] }),
+    a('ort.lageplan', 'Lageplan im Maßstab liegt bei', ['LEI', 'MUE Ziff. 8'], { anlagen: ['lageplan'] }),
+    a('ort.rechnung', 'Kapazität ist aus Fläche und Ausgängen berechnet', ['VFDB', 'MV §§ 1, 7', 'HAN Teil B'], { art: 'recht', tabellen: ['ort.flaechen', 'ort.ausgaenge'], felder: ['ort.basis', 'ort.festgelegt'] }),
+    a('ort.passt', 'Erwartete Personenzahl liegt nicht über der Berechnung', ['VFDB', 'MV § 7 Abs. 4'], { art: 'recht', rechnung: 'kapazitaet' }),
+    a('ort.zwei', 'Mindestens zwei unabhängige nutzbare Ausgänge', ['VFDB', 'MV § 6'], { art: 'recht', rechnung: 'ausgaenge' }),
+    a('ort.zaehlen', 'Zählung und Einlassstopp sind geregelt', ['NRW'], { felder: ['ort.zaehlung'] }),
+    a('ort.aufbauten', 'Aufbauten mit Verantwortung, Prüfung und Windgrenze', ['HAN Teil B', 'MUE Ziff. 6'], { tabellen: ['ort.aufbauten'], eins: ['ort.abnahme'], oderfrei: ['ort.buehne', 'ort.zelt', 'ort.tribuene', 'ort.fahrgeschaeft'] }),
+    a('ort.abnahme', 'Sicherheitsrundgang vor Öffnung ist geregelt', ['HAN Teil A'], { felder: ['ort.abnahme'] }),
+    a('ort.graben', 'Bühnengraben und Abschrankungen sind angegeben', ['MV § 29'], { art: 'recht', eins: ['ort.graben', 'ort.wellenbrecher'], wenn: 'ort.buehne', wenn2: 'ver.musik' }),
+  ] },
+  { id: 'dienst', x: 'Ordnungsdienst, Sanitätsdienst, Hygiene', e: [
+    a('od.stelle', 'Ordnungsdienst mit Positionen und begründeter Stärke', ['MV § 43 Abs. 2 bis 4', 'VFDB', 'NRW'], { art: 'recht', felder: ['zug.od.auftrag', 'zug.od.bemessung', 'zug.od.firma'], tabellen: ['zug.od.positionen'], rollen: ['ODL'], wenn: 'zug.od' }),
+    a('od.ohne', 'Verzicht auf Ordnungsdienst ist begründet', ['NUE'], { felder: ['zug.od.ohne'], ohne: 'zug.od' }),
+    a('zug.lenkung', 'Einlass, Lenkung und Ende sind geplant', ['HAN Teil B'], { felder: ['zug.einlass', 'zug.lenkung', 'zug.ende'] }),
+    a('med.stelle', 'Sanitätsdienst mit Bemessung und Übergabe', ['NRW', 'VFDB', 'MV § 41 Abs. 3'], { felder: ['med.auftrag', 'med.bemessung', 'med.stationen', 'med.uebergabe'], rollen: ['SANL'], wenn: 'med.sd' }),
+    a('med.ohne', 'Verzicht auf Sanitätsdienst ist begründet', ['NUE'], { felder: ['med.sd.ohne'], ohne: 'med.sd' }),
+    a('med.wc', 'Toiletten reichen für die Personenzahl', ['MV § 12'], { art: 'recht', rechnung: 'toiletten', loesung: 'med.wc.text' }),
+  ] },
+  { id: 'brand', x: 'Rettungswege und Brandschutz', e: [
+    a('ret.wege', 'Rettungswege bis zur öffentlichen Fläche, gekennzeichnet und kontrolliert', ['MV §§ 6, 31', 'VFDB'], { art: 'recht', felder: ['ret.wege', 'ret.kennzeichnung', 'ret.offenhalten', 'ret.sammel'], anlagen: ['rettung'] }),
+    a('ret.zufahrt', 'Zufahrten und Aufstellflächen für Einsatzkräfte', ['MV § 31', 'HAN Teil B'], { art: 'recht', felder: ['ret.zufahrt'] }),
+    a('ret.brand', 'Löschmittel, Meldung und vorbeugender Brandschutz', ['VFDB', 'HAN Teil B'], { felder: ['ret.loeschen', 'ret.melden', 'ret.vorbeugend'] }),
+    a('ret.gas', 'Regeln für Gas und offenes Feuer', ['MUE', 'MV § 35'], { art: 'recht', felder: ['ret.gas.text'], wenn: 'ret.gas' }),
+    a('ret.pyro', 'Pyrotechnik mit verantwortlicher Person und Abständen', ['MV § 35', 'MUE Ziff. 5'], { art: 'recht', felder: ['ret.pyro.text'], wenn: 'ret.pyro' }),
+    a('ret.wache', 'Brandsicherheitswache ist geklärt', ['MV § 41', 'NUE'], { art: 'recht', eins: ['ret.wache.text', 'ret.wache.ohne'] }),
+  ] },
+  { id: 'technik', x: 'Technik und Verkehr', e: [
+    a('tec.vt', 'Verantwortliche für Veranstaltungstechnik passend zur Bühne', ['MV §§ 39, 40'], { art: 'recht', felder: ['tec.verantwortlich'], rollen: ['TL'], wenn: 'ort.buehne', rechnung: 'technik' }),
+    a('tec.strom', 'Stromversorgung und Sicherheitsbeleuchtung bei Ausfall', ['NRW', 'HAN Teil B'], { felder: ['tec.strom', 'tec.notstrom', 'tec.licht'] }),
+    a('tec.durchsage', 'Durchsagen mit unabhängigem Strom und Zugriff der Behörden', ['HAN Teil C', 'MUE Ziff. 7.2', 'NUE'], { felder: ['tec.durchsage', 'tec.zugriff'] }),
+    a('tec.schall', 'Schallmessung und Schutz des Gehörs', ['DIN 15905-5'], { felder: ['tec.laut.text'], wenn: 'tec.laut' }),
+    a('tec.wetter', 'Wetter wird beobachtet, Schwellen sind festgelegt', ['HAN Teil C'], { felder: ['tec.wetter'], wenn: 'ort.frei' }),
+    a('mob.verkehr', 'Anreise, Bus und Bahn, Parken und Sperrungen', ['HAN Teil B', 'NRW'], { felder: ['mob.anreise', 'mob.oepnv', 'mob.parken'] }),
+    a('mob.zufahrt', 'Zufahrtsschutz ist bewertet und begründet', ['HAN Teil B', 'ZUF'], { felder: ['mob.zufahrt.text'], rechnung: 'zufahrt', wenn: 'ort.frei' }),
+  ] },
+  { id: 'schutz', x: 'Schutz und Fürsorge', e: [
+    a('fue.barriere', 'Menschen mit Einschränkungen sind berücksichtigt', ['HAN Teil A', 'MV § 42'], { felder: ['fue.barrierefrei'] }),
+    a('fue.awareness', 'Hilfe bei Belästigung mit Anlaufstelle', ['HAN Teil A'], { felder: ['fue.awareness', 'fue.awareness.text'] }),
+    a('fue.jugend', 'Jugendschutz ist geregelt', ['JUG', 'HAN Teil A'], { art: 'recht', felder: ['fue.jugend'] }),
+    a('fue.vermisst', 'Verfahren und Sammelstelle für Vermisste', ['HAN Teil A'], { felder: ['fue.vermisst', 'fue.vermisst.ort'] }),
+    a('fue.umwelt', 'Lärm, Umwelt und Anwohnende', ['HAN Teil A'], { felder: ['fue.umwelt'] }),
+    a('fue.sucht', 'Umgang mit Alkohol und Drogen', ['HAN Teil A'], { felder: ['fue.sucht'] }),
+    a('fue.drohnen', 'Umgang mit Drohnen', ['HAN Teil A'], { felder: ['fue.drohnen.text'], wenn: 'ort.frei' }),
+  ] },
+  { id: 'risiko', x: 'Risiken und Ereignisse', e: [
+    a('ris.gb', 'Gefährdungen sind bewertet, mit Maßnahmen', ['HAN Teil C', 'MUE Ziff. 7', 'ASG § 5'], { art: 'recht', rechnung: 'gefaehrdungen' }),
+    a('ris.hoch', 'Kein hohes Restrisiko bleibt offen', ['HAN Teil C'], { rechnung: 'restrisiko' }),
+    a('ris.plaene', 'Alle Pflichtereignisse haben einen Plan', ['HAN Teil C', 'MUE Ziff. 7'], { rechnung: 'plaene' }),
+    a('ris.raeumung', 'Räumung, auch für Menschen mit Einschränkungen', ['MV § 42 Abs. 1', 'VFDB'], { art: 'recht', felder: ['kom.raeumung', 'kom.raeumung.text'] }),
+    a('ris.durchsagen', 'Vorbereitete Durchsagen und benannte Person', ['MV § 43 Abs. 2', 'HAN Teil C'], { art: 'recht', felder: ['kom.durchsagen', 'kom.sprecher', 'kom.sprachen'] }),
+    a('ris.lage', 'Lagebild, Erreichbarkeit und Ersatz bei Netzausfall', ['NRW', 'HAN Teil A'], { felder: ['kom.lagebild', 'kom.wege', 'kom.ausfall'] }),
+    a('ris.krise', 'Krisenkommunikation', ['HAN Teil C'], { felder: ['kom.presse', 'kom.presse.person'] }),
+    a('ris.nach', 'Nachbereitung ist vereinbart', ['HAN', 'RLP'], { felder: ['kom.nachbereitung'] }),
+  ] },
+];
+// Übliche Fristen, gerechnet vom ersten Veranstaltungstag. Örtliche Vorgaben gehen vor.
+export const FRISTEN = [
+  { i: 'anzeige', x: 'Anzeige bei der Behörde (in Rheinland-Pfalz ab 5.000 Personen)', monate: -3, q: 'RLP' },
+  { i: 'entwurf', x: 'Erster Entwurf bei der Behörde', wochen: -8, q: 'HAN' },
+  { i: 'abgestimmt', x: 'Abgestimmte Fassung nach vfdb', wochen: -4, q: 'VFDB' },
+  { i: 'final', x: 'Endfassung bei der Behörde', wochen: -2, q: 'HAN' },
+  { i: 'einvernehmen', x: 'Einvernehmen unterschrieben', werktage: -5, q: 'HAN' },
+  { i: 'nach', x: 'Nachbereitung abgeschlossen', wochen: 8, q: 'HAN' },
+];

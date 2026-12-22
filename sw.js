@@ -1,7 +1,7 @@
 // Service Worker: hält die App auf dem Gerät vor, damit sie installiert und ohne Internet startet.
 // Konzeptdaten (Firestore) laufen nicht hierüber, die speichert die App selbst (IndexedDB).
-const VERSION='b940274124', CACHE='sk-app-'+VERSION;
-const FILES=['./','index.html','manifest.json','favicon.png','apple-touch-icon.png','icon-192.png','icon-512.png','logo.png','logo_gross.png','pdf_kopf.png','pdf_fuss.png',
+const VERSION='bc1c5ca409', CACHE='sk-app-'+VERSION;
+const FILES=['./','index.html','manifest.json','favicon.png','apple-touch-icon.png','icon-192.png','icon-512.png',
   'lib/pdfmake.min.js','lib/vfs_fonts.js','lib/pdf-lib.min.js'];
 self.addEventListener('install',e=>{ e.waitUntil(caches.open(CACHE).then(c=>c.addAll(FILES.map(f=>new Request(f,{cache:'reload'})))).then(()=>self.skipWaiting())); });
 self.addEventListener('activate',e=>{ e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k.startsWith('sk-app-')&&k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim())); });
