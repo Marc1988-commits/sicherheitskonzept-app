@@ -1,10 +1,10 @@
 {
- "name": "Sicherheitskonzepte von Sing Konzept + Beratung",
+ "name": "Sicherheitskonzept-APP",
  "short_name": "Sicherheitskonzepte",
  "start_url": "./",
  "display": "standalone",
- "background_color": "#ffffff",
- "theme_color": "#EF7D00",
+ "background_color": "#eef1f3",
+ "theme_color": "#1d2a33",
  "icons": [
   {
    "src": "icon-192.png",

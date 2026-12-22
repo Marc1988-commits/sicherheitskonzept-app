@@ -1,17 +1,43 @@
-# Sicherheitskonzept-Assistent
+# Sicherheitskonzept-APP
 
-Web-App zum Erfassen von Sicherheitskonzepten für Veranstaltungen (Fragenkatalog, Funktionsträger, Gefahrenabwehrpläne, Gefährdungen je Musikrichtung, Export).
+Web-App für Sicherheitskonzepte und Gefährdungsbeurteilungen von Veranstaltungen. Sie führt durch dreizehn Kapitel, berechnet Kapazität und Toiletten, schlägt Gefährdungen und Ereignispläne vor und zeigt in einer Prüfliste, welche Anforderungen aus Vorschriften und Leitfäden schon belegt sind.
 
-- Läuft im Browser auf Mac, Windows und iPad.
-- Daten liegen in Google Firestore (Region Frankfurt). Zugriff nur über geheime Links (`#k=` für ein Konzept, `#v=` für das persönliche Verzeichnis). Dieses Repository enthält nur den Programmcode, keine Konzeptdaten.
+- Mehrere Firmen: eigene Firmen und Auftraggeber mit Logo, Farbe und Kontaktdaten, je Konzept wählbar
+- PDF mit Firmenlogo oder auf eigenem Briefpapier, mit Anlagen und Nachweis der Anforderungen
+- Fassungen festhalten und Änderungen vergleichen
+- Gemeinsam bearbeiten über einen Link, auch ohne Internet
 
-## Lokal auf einem Gerät betreiben
+Die Prüfliste ersetzt keine Prüfung. Ob ein Konzept genügt, entscheidet die zuständige Behörde.
 
-In der App oben auf **App ⤓** tippen. Dort steht alles Schritt für Schritt.
+## Inhalt und Quellen
 
-1. **Installieren (empfohlen):** https://marc1988-commits.github.io/sicherheitskonzept-app/ öffnen und als App installieren
-   (Chrome/Edge: Installieren-Symbol in der Adressleiste; iPad/iPhone: Teilen › „Zum Home-Bildschirm“; Mac-Safari: Ablage › „Zum Dock hinzufügen“).
-   Die App startet dann auch ohne Internet.
-2. **Ohne Internet arbeiten:** Konzepte, die auf dem Gerät einmal geöffnet wurden (oder über „Alle Konzepte jetzt auf dieses Gerät laden“ geholt wurden), liegen im Gerätespeicher.
-   Änderungen ohne Netz werden lokal gespeichert und beim nächsten Online-Gang übertragen. Hat jemand anderes dasselbe Konzept zwischendurch geändert, werden beide Stände feldweise zusammengeführt.
-3. **ZIP-Fassung:** [main.zip](https://github.com/marc1988-commits/sicherheitskonzept-app/archive/refs/heads/main.zip) laden, entpacken, `index.html` doppelklicken. Beim ersten Start den Verzeichnis-Link einfügen.
+Gliederung, Fragen, Textbausteine, Gefährdungen und Pläne sind für diese App geschrieben. Fachliche Grundlage sind Vorschriften und frei zugängliche Leitfäden von Behörden und Verbänden. Alle Quellen stehen mit Stand und Link in [`inhalt/quellen.mjs`](inhalt/quellen.mjs), jede Anforderung nennt ihre Quelle in [`inhalt/anforderungen.mjs`](inhalt/anforderungen.mjs). Vor dem Einsatz immer das Landesrecht prüfen.
+
+## Daten
+
+Die Daten liegen in Google Firestore (Region Frankfurt). Zugriff gibt es nur über geheime Links: `#k=` öffnet ein Konzept, `#v=` das persönliche Verzeichnis mit Konzepten und Firmen. Dieses Repository enthält nur Programm und Fachinhalte, keine Konzepte.
+
+## Auf einem Gerät nutzen
+
+1. <https://marc1988-commits.github.io/sicherheitskonzept-app/> öffnen und als App installieren. Die Schritte stehen in der App unter „Einstellungen“.
+2. Dort lassen sich alle Konzepte für die Arbeit ohne Internet laden. Änderungen werden später übertragen und feldweise zusammengeführt.
+3. Ohne Installation: [ZIP-Datei](https://github.com/marc1988-commits/sicherheitskonzept-app/archive/refs/heads/main.zip) laden, entpacken, `index.html` öffnen und den Verzeichnis-Link einfügen.
+
+## Entwickeln
+
+| Ordner | Inhalt |
+| --- | --- |
+| `inhalt/` | Fachinhalte: Fragen, Texte, Rollen, Anlagen, Gefährdungen, Pläne, Anforderungen, Quellen |
+| `src/` | Programm. `src/js/kern.js` enthält die Logik ohne Oberfläche |
+| `werkzeug/bauen.mjs` | baut `index.html` und `sw.js` |
+| `tests/` | Tests für Logik und Browser |
+
+`index.html` und `sw.js` nie von Hand ändern, sondern neu bauen:
+
+```
+node werkzeug/bauen.mjs
+node --test tests/kern.test.mjs
+node --test tests/browser.test.mjs   # braucht Playwright
+```
+
+GitHub Pages veröffentlicht den Stand von `main`.
